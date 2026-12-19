@@ -1,0 +1,38 @@
+path = "tests/test_onboard_checks_advisory.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "11 test(s) removed: test_dependabot_missing_fires, test_dependabot_present_passes, test_protection_absent_fires_report_only, test_protection_present_passes, test_protection_unavailable_on_this_plan_is_not_applicable, ..."
+evidence = [
+    "test_dependabot_missing_fires\ndef (make_repo):\nrepo = make_repo(\"x\")\nresult = check_dependabot(repo)\nassert result[\"status\"] == \"violation\"\nassert \"code-standards\" in result[\"fix\"]",
+    "test_dependabot_present_passes\ndef (make_repo):\nrepo = make_repo(\"x\", files={\".github/dependabot.yml\": \"version: 2\\n\"})\nassert check_dependabot(repo)[\"status\"] == \"pass\"",
+    "test_protection_absent_fires_report_only\ndef ():\nresult = check_protection(\"AlobarQuest/x\", gh_read=_gh_protection(None, _UNSET))\nassert result[\"status\"] == \"violation\"\nassert result[\"remediation\"] is…",
+    "test_protection_present_passes\ndef ():\ngh_read = _gh_protection(json.dumps({\"required_pull_request_reviews\": {}}))\nassert check_protection(\"AlobarQuest/x\", gh_read=gh_read)[\"status\"] == \"pass\"",
+    "test_protection_unavailable_on_this_plan_is_not_applicable\ndef ():\n\"\"\"A private repo on a plan without branch protection has no defect to fix.\nThe old check reported `violation` here and attached a `g…",
+    "test_protection_unreadable_is_unknown_not_unprotected\ndef ():\n\"\"\"A check that cannot see never asserts what it did not observe.\nAn auth or network failure must not read as `main is unprotected` -- tha…",
+    "test_backlog_aged_item_fires\ndef (make_repo):\nrepo = make_repo(\"x\", files={\"PROJECT.md\": AGED, \"Cargo.toml\": \"\"})\nresult = check_backlog_hygiene(repo)\nassert result[\"status\"] == \"violation\"",
+    "test_backlog_clean_passes\ndef (make_repo):\nrepo = make_repo(\n\"x\",\nfiles={\n\"PROJECT.md\": AGED.replace(\"2020-01-01\", \"2026-07-01\"),\n\"Cargo.toml\": \"\",\n},\n)\nassert check_backlog_hygiene(repo)[\"status\"] ==…",
+    "test_standards_drift_fires\ndef (make_repo, standards_env):\nrepo = make_repo(\"x\", files={\"PROJECT.md\": FRONT.format(pin=\"0.9\"), \"Cargo.toml\": \"\"})\nresult = check_standards_pinned(repo)\nassert result[\"s…",
+    "test_standards_current_passes\ndef (make_repo, standards_env):\nrepo = make_repo(\"x\", files={\"PROJECT.md\": FRONT.format(pin=\"1.0\"), \"Cargo.toml\": \"\"})\nassert check_standards_pinned(repo)[\"status\"] == \"p…",
+    "test_unprotected_fix_never_requires_a_review\ndef ():\nresult = check_protection(\"o/r\", gh_read=lambda a: (None, \"HTTP 404: Branch not protected\"))\nassert result[\"status\"] == \"violation\"\nassert \"require…",
+]
+covers = [
+    "9d027debe95c1531",
+    "5005524cff77cfc6",
+    "e134c3b64da1a14e",
+    "fa444779fb6604eb",
+    "19d368466a6a2be7",
+    "aee8e3873b419620",
+    "119e7276f10c4b4b",
+    "0cd7aee09c0390d4",
+    "ea79123b2a1ef880",
+    "15459f4ac8a1cdc1",
+    "6fa58864da6e0e17",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). This file tests a module deleted in the same diff: portfolio onboard, portfolio sds-ready, or a helper only they used. Both commands only judged whether a repository could be admitted to version 1's factory, and no other code imports these modules."
+recorded = "2026-12-19T23:22:32+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "The tests exercise onboard_checks.py, deleted in this diff, and nothing left in src imports it. No surviving test is lost: the remaining suite passes, and of 325 single-statement mutants in the surviving portfolio modules none is caught only by the removed tests."
+recorded = "2026-12-19T23:28:26+00:00"

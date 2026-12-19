@@ -1,0 +1,54 @@
+path = "tests/test_sds_assess.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "19 test(s) removed: test_all_clean_is_ready_and_complete, test_unknown_never_reaches_the_handoff, test_half_onboarded_is_in_progress_and_still_ready, test_redeploys_refuses, test_refusal_on_unknown_check_goes_to_refusals_only, ..."
+evidence = [
+    "test_all_clean_is_ready_and_complete\ndef ():\nv = assess(clean_rest())\nassert v.ready and v.phase == \"complete\"\nassert v.refusals == v.environment == v.repository == v.devon == ()",
+    "test_unknown_never_reaches_the_handoff\ndef ():\nv = assess([chk(\"ci.executed\", UNKNOWN), *clean_rest(\"ci.executed\")])\nassert v.repository == ()\nassert [c[\"id\"] for c in v.environment] == [\"ci.executed\"…",
+    "test_half_onboarded_is_in_progress_and_still_ready\ndef ():\nv = assess(\n[\nchk(\"sds.declaration\", PASS),\nchk(\"factory.secrets\", VIOLATION),\n*clean_rest(\"sds.declaration\", \"factory.secrets\"),\n]\n)\nassert …",
+    "test_redeploys_refuses\ndef ():\nv = assess(\n[chk(\"sds.decisions\", VIOLATION, \"sds.refused-redeploys\"), *clean_rest(\"sds.decisions\")]\n)\nassert not v.ready\nassert [d[\"id\"] for d in v.refusals] == [\"sds.r…",
+    "test_refusal_on_unknown_check_goes_to_refusals_only\ndef ():\nv = assess(\n[chk(\"sds.decisions\", UNKNOWN, \"sds.refused-not-onboarding\"), *clean_rest(\"sds.decisions\")]\n)\nassert len(v.refusals) == 1 and v.…",
+    "test_non_refusal_detail_does_not_refuse\ndef ():\nv = assess([chk(\"git.current\", VIOLATION, \"git.dirty\"), *clean_rest(\"git.current\")])\nassert v.refusals == () and [c[\"id\"] for c in v.repository] == [\"gi…",
+    "test_unguided_check_raises\ndef ():\nwith pytest.raises(KeyError):\nassess([chk(\"no.such.check\", PASS)])",
+    "test_pat_scope_is_ignored\ndef ():\n(excluded,) = EXCLUDED\nv = assess([chk(excluded, UNKNOWN), *clean_rest()])\nassert v.environment == () and v.ready",
+    "test_repository_and_devon_violations_route_by_owner\ndef ():\nv = assess(\n[\nchk(\"code.onboarded\", VIOLATION),\nchk(\"factory.pat_access\", VIOLATION),\n*clean_rest(\"code.onboarded\", \"factory.pat_access\"),\n]…",
+    "test_not_applicable_is_clean_for_repository_and_devon\ndef ():\nv = assess(\n[\nchk(\"code.onboarded\", NA),\nchk(\"factory.pat_access\", NA),\n*clean_rest(\"code.onboarded\", \"factory.pat_access\"),\n]\n)\nassert v.…",
+    "test_onboarding_not_applicable_is_not_done\ndef ():\nv = assess([chk(\"runner.caller\", NA), *clean_rest(\"runner.caller\")])\nassert dict((c[\"id\"], d) for c, d in v.onboarding)[\"runner.caller\"] is False\nass…",
+    "test_onboarding_lists_every_check_in_input_order_with_done_flag\ndef ():\norder = list(reversed(ids(\"onboarding\")))\nv = assess([chk(i, VIOLATION if n == 0 else PASS) for n, i in enumerate(order)])\nasser…",
+    "test_onboarding_unknown_is_not_done_and_in_environment\ndef ():\nv = assess([chk(\"sds.declaration\", UNKNOWN), *clean_rest(\"sds.declaration\")])\nassert dict((c[\"id\"], d) for c, d in v.onboarding)[\"sds.dec…",
+    "test_phase_not_started_when_no_onboarding_check_passes\ndef ():\nv = assess([chk(i, VIOLATION) for i in ids(\"onboarding\")])\nassert v.phase == \"not-started\" and v.ready",
+    "test_phase_complete_when_all_onboarding_pass\ndef ():\nassert assess([chk(i, PASS) for i in ids(\"onboarding\")]).phase == \"complete\"",
+    "test_tuple_order_follows_input_order\ndef ():\norder = [\"security.clean\", \"git.current\", \"code.onboarded\"]\nv = assess([chk(i, VIOLATION) for i in order])\nassert [c[\"id\"] for c in v.repository] == order",
+    "test_unrecognised_status_raises\ndef ():\nwith pytest.raises(ValueError, match=\"git.current.*skipped\"):\nassess([chk(\"git.current\", \"skipped\"), *clean_rest(\"git.current\")])",
+    "test_refused_onboarding_check_is_not_done_and_refuses_only\ndef ():\nv = assess(\n[\nchk(\"sds.landing_inert\", VIOLATION, \"sds.refused-redeploys\"),\n*clean_rest(\"sds.landing_inert\"),\n]\n)\nassert dict((c[\"id\"…",
+    "test_refusal_detail_on_a_passing_check_still_refuses\ndef ():\nv = assess(\n[chk(\"sds.decisions\", PASS, \"sds.refused-not-onboarding\"), *clean_rest(\"sds.decisions\")]\n)\nassert len(v.refusals) == 1 and not …",
+]
+covers = [
+    "fa5f3b2fc64b8974",
+    "f2f91bb2759c1c72",
+    "c28cd850a7f2cdc2",
+    "cb0cbfbd73b85ed2",
+    "ebdbb415143e7212",
+    "b2743bdba00fcab0",
+    "2c605c55013e35f7",
+    "2c9de02a6bd4a2b8",
+    "caf7d97226d9cce7",
+    "9a68214640f1e20f",
+    "64e0dbede645d8f9",
+    "0a450c7f729e0bb4",
+    "cf0854fad011530a",
+    "d0bce217b2b86c57",
+    "0ae96fc44add125c",
+    "838f230f8050cd1b",
+    "9425604f2d8c4ef4",
+    "40ee7db71c9a5aaa",
+    "73c895afa56e24a7",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). This file tests a module deleted in the same diff: portfolio onboard, portfolio sds-ready, or a helper only they used. Both commands only judged whether a repository could be admitted to version 1's factory, and no other code imports these modules."
+recorded = "2026-12-19T23:22:34+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "The tests exercise sds_assess.py and sds_guidance.py, deleted in this diff, and nothing left in src imports it. No surviving test is lost: the remaining suite passes, and of 325 single-statement mutants in the surviving portfolio modules none is caught only by the removed tests."
+recorded = "2026-12-19T23:28:27+00:00"

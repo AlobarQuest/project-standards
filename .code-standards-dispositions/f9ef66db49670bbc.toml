@@ -1,0 +1,60 @@
+path = "tests/test_dispatch_app.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "22 test(s) removed: test_a_real_key_produces_a_three_part_rs256_jwt, test_a_value_that_is_not_base64_yields_no_jwt, test_base64_of_something_that_is_not_a_key_yields_no_jwt, test_the_key_reaches_neither_argv_nor_the_child_environment, test_the_signer_reports_failure_rather_than_raising_when_openssl_is_absent, ..."
+evidence = [
+    "test_a_real_key_produces_a_three_part_rs256_jwt\ndef (rsa_key_b64):\ntoken = dispatch_app._app_jwt(rsa_key_b64, \"4259746\", now=1_700_000_000)\nassert token is not None\nheader, claims, signature = token.s…",
+    "test_a_value_that_is_not_base64_yields_no_jwt\ndef ():\nassert dispatch_app._app_jwt(\"[a bare PEM header, no key; text removed for the secret check]\", \"1\") is None",
+    "test_base64_of_something_that_is_not_a_key_yields_no_jwt\ndef ():\nassert dispatch_app._app_jwt(base64.b64encode(b\"not a key\").decode(), \"1\") is None",
+    "test_the_key_reaches_neither_argv_nor_the_child_environment\ndef (rsa_key_b64, monkeypatch):\n\"\"\"The one property that makes a private key in an environment variable survivable.\nargv is visible in `ps` …",
+    "test_the_signer_reports_failure_rather_than_raising_when_openssl_is_absent\ndef (monkeypatch):\ndef boom(*_a, **_k):\nraise OSError(\"no openssl\")\nmonkeypatch.setattr(dispatch_app.subprocess, \"Popen\", boo…",
+    "test_a_permission_value_of_an_unreadable_shape_is_PASSED_THROUGH\ndef (rsa_key_b64, monkeypatch):\n\"\"\"Dropping it made the checker see nothing there and rank it `none`, which the\nchecker reports as \"gra…",
+    "test_a_200_whose_body_is_not_json_keeps_its_status\ndef (monkeypatch):\n\"\"\"A proxy or a captive portal answers 200 with HTML. Collapsing that to\n`(None, None)` surfaced as \"HTTP None\" with fix text abou…",
+    "test_the_openssl_child_is_reaped_and_not_merely_killed\ndef (monkeypatch):\n\"\"\"A kill alone leaves a zombie and three open pipes — once per repository in a\nsweep, when openssl exits early on a malformed…",
+    "test_an_absent_credential_is_a_reason_not_a_verdict\ndef ():\nanswer = read_reach(private_key_b64=None)\nassert isinstance(answer, AppUnreadable)\nassert answer.detail_id == \"factory.app-credential-absent…",
+    "test_an_unusable_key_is_a_reason\ndef (monkeypatch):\nanswer = read_reach(private_key_b64=\"not-base64!!\", app_id=\"1\", installation_id=\"2\")\nassert isinstance(answer, AppUnreadable)\nassert answer.detail_i…",
+    "test_every_unreadable_installation_is_a_reason\ndef (rsa_key_b64, monkeypatch, status):\n\"\"\"401 and 404 are deliberately the SAME answer.\n404 is returned both for an app id this build has wrong and for …",
+    "test_an_installation_with_no_readable_permissions_is_a_reason\ndef (rsa_key_b64, monkeypatch):\nmonkeypatch.setattr(\ndispatch_app, \"_api\", _api([(200, {\"repository_selection\": \"all\", \"permissions\": None…",
+    "test_an_all_installation_is_read_with_no_token_minted\ndef (rsa_key_b64, monkeypatch):\n\"\"\"The live shape, and the design property: one read, nothing minted.\"\"\"\nfake = _api([(200, _INSTALLATION)])\nmonke…",
+    "test_a_suspended_installation_is_read_and_reported\ndef (rsa_key_b64, monkeypatch):\nmonkeypatch.setattr(\ndispatch_app,\n\"_api\",\n_api([(200, {**_INSTALLATION, \"suspended_at\": \"2026-09-01T00:00:00Z\"})]),\n…",
+    "test_a_selected_installation_mints_a_metadata_only_token_and_revokes_it\ndef (\nrsa_key_b64, monkeypatch\n):\n\"\"\"The whole of the extra capability this check takes on, in one test.\nThe token is DOWN-SCOPE…",
+    "test_the_minted_token_is_revoked_even_when_the_listing_fails\ndef (rsa_key_b64, monkeypatch):\n\"\"\"A failure part-way through must not leave a live credential behind.\"\"\"\ncalls = []\ndef fake(path, bearer,…",
+    "test_a_mint_that_fails_is_a_reason_and_revokes_nothing\ndef (rsa_key_b64, monkeypatch):\ncalls = []\ndef fake(path, bearer, method=\"GET\", body=None):\ncalls.append((method, path))\nif method == \"POST\":\nret…",
+    "test_a_selected_listing_follows_pages\ndef (rsa_key_b64, monkeypatch):\npages = {1: [{\"full_name\": f\"o/r{i}\"} for i in range(100)], 2: [{\"full_name\": \"o/last\"}]}\ndef fake(path, bearer, method=\"GET\", bod…",
+    "test_a_listing_shorter_than_the_stated_total_is_a_reason_not_a_shorter_grant\ndef (\nrsa_key_b64, monkeypatch\n):\n\"\"\"A SHORT LIST IS NOT A SHORTER GRANT, and the caller turns a missing entry into\n`violat…",
+    "test_a_listing_with_no_stated_total_is_a_reason\ndef (rsa_key_b64, monkeypatch):\n\"\"\"Without the count there is nothing to check the listing against, so the\nlisting cannot be believed.\"\"\"\ndef fake(path,…",
+    "test_the_reach_is_read_once_for_a_whole_sweep\ndef ():\ncalls = []\nreach = memoizing_reach(read=lambda: calls.append(1) or AppReach({}, \"all\", False, None))\nfor _ in range(6):\nreach()\nassert len(calls) …",
+    "test_a_failure_is_not_cached\ndef ():\n\"\"\"A cached failure turns one transient blip into every repository in the\nsweep reporting `unknown` for the rest of the night — the defect\n`memoizing_reach` carrie…",
+]
+covers = [
+    "80fc09b2066386b2",
+    "a178c32eda544933",
+    "7f4800ad4f001550",
+    "a01c10fee247e297",
+    "f8a4644dfd8859a7",
+    "9646614b91094cc0",
+    "5f1121aea7cb3963",
+    "2c09a41871b255e5",
+    "6db7ae279fbd5c7a",
+    "a350e0447058b5dd",
+    "bd2159cad72ec7d1",
+    "53a87cd1ae7e254d",
+    "80ac6d3f8eec80ae",
+    "d2911aa8bec68645",
+    "4631b19e6abce816",
+    "2bf26d38d659bd0c",
+    "242b7ca0fb8ed05c",
+    "695119d6b47223ca",
+    "ca171fc8211709f2",
+    "a3235a815045b092",
+    "74599ced425a8af3",
+    "f004c124f863bdaf",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). This file tests a module deleted in the same diff: portfolio onboard, portfolio sds-ready, or a helper only they used. Both commands only judged whether a repository could be admitted to version 1's factory, and no other code imports these modules."
+recorded = "2026-12-19T23:22:31+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "The tests exercise dispatch_app.py, plus config getters deleted with it, deleted in this diff, and nothing left in src imports it. No surviving test is lost: the remaining suite passes, and of 325 single-statement mutants in the surviving portfolio modules none is caught only by the removed tests."
+recorded = "2026-12-19T23:28:25+00:00"

@@ -1,0 +1,50 @@
+path = "tests/test_sds_guidance.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "17 test(s) removed: test_the_command_emits_exactly_the_guided_and_excluded_ids, test_guidance_covers_exactly_the_owner_table, test_each_check_has_the_owner_the_spec_fixes, test_owners_are_the_fixed_three, test_pat_scope_is_excluded_and_has_no_guidance, ..."
+evidence = [
+    "test_the_command_emits_exactly_the_guided_and_excluded_ids\ndef (\nmake_repo, portfolio_env, monkeypatch\n):\n\"\"\"`assess` cannot notice a guided check the command forgot to run.\"\"\"\nrepo = make_repo(\"widge…",
+    "test_guidance_covers_exactly_the_owner_table\ndef ():\nassert set(GUIDANCE) == CHECK_IDS",
+    "test_each_check_has_the_owner_the_spec_fixes\ndef (check_id, owner):\nassert GUIDANCE[check_id].owner == owner",
+    "test_owners_are_the_fixed_three\ndef ():\nassert OWNERS == (\"repository\", \"devon\", \"onboarding\")\nassert {g.owner for g in GUIDANCE.values()} == set(OWNERS)",
+    "test_pat_scope_is_excluded_and_has_no_guidance\ndef ():\nassert EXCLUDED == {\n\"factory.pat_scope\": \"structurally unknown for a fine-grained token; step 6's probe tests it\"\n}\nassert not set(EXCLUDED) & s…",
+    "test_refusal_detail_ids\ndef ():\nassert REFUSAL_DETAIL_IDS == frozenset({\"sds.refused-not-onboarding\", \"sds.refused-redeploys\"})",
+    "test_no_guidance_suggests_a_review_count\ndef ():\nassert all(\"required_approving_review_count\" not in g.how for g in GUIDANCE.values())",
+    "test_every_field_is_written\ndef (check_id):\nfor name, text in _fields(GUIDANCE[check_id]).items():\nassert text.strip(), f\"{check_id}.{name} is empty\"",
+    "test_prose_follows_the_style_rules\ndef (check_id):\nfor name, text in _fields(GUIDANCE[check_id]).items():\nassert not _BANNED.search(text), f\"{check_id}.{name}: {_BANNED.search(text).group(0)!r}\"\n# The…",
+    "test_no_field_carries_a_token_shape\ndef (check_id):\nfor text in _fields(GUIDANCE[check_id]).values():\nassert not _TOKEN_SHAPE.search(text)",
+    "test_onboarding_checks_say_the_procedure_does_the_work\ndef (check_id):\nhow = GUIDANCE[check_id].how\nassert \"onboarding procedure\" in how\nassert re.search(r\"runbook step \\d\", how)",
+    "test_behavior_evidence_states_the_capture_procedure_and_anti_goal\ndef ():\nhow = GUIDANCE[\"sds.behavior_evidence\"].how\nassert ANTI_GOAL_1 in how\nassert EVIDENCE_PATH in how\nfor field in (\n\"serves_site\"…",
+    "test_ci_executed_covers_python_and_npm\ndef ():\nhow = GUIDANCE[\"ci.executed\"].how\nassert \"uv sync\" in how\nassert \"dependency group\" in how\nassert \"npm test\" in how",
+    "test_changes_land_by_merged_pull_request_never_by_push\ndef (check_id):\nhow = GUIDANCE[check_id].how\nassert \"merged pull request\" in how\nassert not re.search(r\"\\bpush\\b\", how, re.I)",
+    "test_pat_access_is_the_settings_page_procedure\ndef ():\nhow = GUIDANCE[\"factory.pat_access\"].how\nassert \"FACTORY_PR_TOKEN\" in how\nassert \"Repository access\" in how\nassert \"Workflows\" in how",
+    "test_decisions_guidance_shows_the_recorded_format\ndef ():\nhow = GUIDANCE[\"sds.decisions\"].how\nassert \"decisions.toml\" in how\nassert 'landing = \"inert\"' in how",
+    "test_git_current_guidance_never_tells_the_agent_to_dispose_of_foreign_files\ndef ():\nhow = GUIDANCE[\"git.current\"].how\nassert \"stash or discard\" not in how\nassert \"never commit, stash, move or delete\" …",
+]
+covers = [
+    "2f7a791e2a04f5c1",
+    "c3f91af6a5307f6c",
+    "817026de21340214",
+    "bccc0e10134c3e67",
+    "4f0c0411cb0619c9",
+    "3aaafca2c552c9a0",
+    "6c46064402e55353",
+    "110f4f1d3bf9df1a",
+    "3515a9dd884ef9ec",
+    "247cf28264f62846",
+    "aab0317b23138f10",
+    "923c41eb7d50dbce",
+    "196541487c274557",
+    "6e146b022a16eb1f",
+    "b64bdc6daa5fc5d2",
+    "aa520e2f57ac84d0",
+    "d79ddff10fde9508",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). This file tests a module deleted in the same diff: portfolio onboard, portfolio sds-ready, or a helper only they used. Both commands only judged whether a repository could be admitted to version 1's factory, and no other code imports these modules."
+recorded = "2026-12-19T23:22:35+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "The tests exercise sds_guidance.py, sds_checks.py, sds_ready.py and onboard_checks.py, deleted in this diff, and nothing left in src imports it. No surviving test is lost: the remaining suite passes, and of 325 single-statement mutants in the surviving portfolio modules none is caught only by the removed tests."
+recorded = "2026-12-19T23:28:27+00:00"

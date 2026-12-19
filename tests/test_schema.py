@@ -135,22 +135,3 @@ def test_malformed_exception_entry_fails(base_fm):
 def test_bad_required_checks_fails(base_fm):
     fm = {**base_fm, "applicable_standards": {"project": "1.0"}, "required_checks": "quality"}
     assert "contract_error" in _codes(validate_frontmatter(fm))
-
-
-@pytest.mark.parametrize("key", ["factory_target", "factory_target_reason"])
-def test_a_leftover_factory_target_key_warns_that_it_moved(key):
-    """The declaration moved to `factory-target.toml` on 2026-09-11. Nothing
-    reads these keys any more, so one left behind is decoration that reads like
-    configuration -- somebody edits it and the estate does not change."""
-    findings = validate_frontmatter(_active(**{key: False if key == "factory_target" else "why"}))
-    assert [(f.severity, f.code) for f in findings] == [("WARN", "factory_target_moved")]
-    assert key in findings[0].message
-
-
-def test_the_moved_key_warns_rather_than_fails():
-    """WARN, not FAIL, and the reason is mechanical: `project.manifest` is an
-    ADMISSION check whose status comes from `lint`'s FAILs, so a FAIL here
-    would fail admission for any checkout that had not yet pulled the removal.
-    A rot-guard that takes repositories out of admission is worse than the rot."""
-    findings = validate_frontmatter(_active(factory_target=True))
-    assert findings and all(f.severity == "WARN" for f in findings)

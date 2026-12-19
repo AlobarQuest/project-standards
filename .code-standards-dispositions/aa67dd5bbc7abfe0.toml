@@ -1,0 +1,68 @@
+path = "tests/test_onboard_checks_runner.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "26 test(s) removed: test_declared_pin_reads_marker, test_required_secrets_from_workflow_at_sha, test_a_stale_checkout_of_a_conformant_repository_passes, test_a_current_checkout_of_an_off_pin_repository_still_violates, test_a_local_caller_cannot_satisfy_a_remote_that_has_none, ..."
+evidence = [
+    "test_declared_pin_reads_marker\ndef ():\nassert declared_pin(gh=_fake_gh()) == PIN",
+    "test_required_secrets_from_workflow_at_sha\ndef ():\nassert required_secrets(PIN, gh=_fake_gh()) == set(SECRETS)\n# --------------------------------------------------------------------------\n# The check …",
+    "test_a_stale_checkout_of_a_conformant_repository_passes\ndef (tmp_path):\n\"\"\"The defect this check was moved to the remote to retire, 2026-09-12.\n`brain` held `18f6355c` and no `factory-target.toml` in …",
+    "test_a_current_checkout_of_an_off_pin_repository_still_violates\ndef (tmp_path):\n\"\"\"The other direction, and the one that says the check still checks.\nA fix that reads the remote everywhere makes every…",
+    "test_a_local_caller_cannot_satisfy_a_remote_that_has_none\ndef (tmp_path):\n\"\"\"The same inversion one file over: a caller in the tree is not a caller in\nthe repository, and only the second can receive a…",
+    "test_missing_caller_fires_pointing_at_template\ndef (tmp_path):\nresult = _check(tmp_path, caller=None)\nassert result[\"status\"] == \"violation\"\nassert \"factory-runner-caller.yml\" in result[\"fix\"]",
+    "test_main_ref_fires_naming_gap4_class\ndef (tmp_path):\nresult = _check(tmp_path, caller=_caller(\"main\"))\nassert result[\"status\"] == \"violation\"\nassert \"@main\" in result[\"details\"][0][\"message\"]",
+    "test_behind_declared_pin_fires\ndef (tmp_path):\nresult = _check(tmp_path, caller=_caller(\"a\" * 40))\nassert result[\"status\"] == \"violation\"\nassert \"declared pin\" in result[\"details\"][0][\"message\"]",
+    "test_missing_secret_fires_naming_it\ndef (tmp_path):\nresult = _check(tmp_path, caller=_caller(PIN), gh=_fake_gh(secret_names=SECRETS[:-1]))\nassert result[\"status\"] == \"violation\"\nassert \"FACTORY_PR_TOK…",
+    "test_a_secret_listing_that_did_not_parse_is_unknown_not_four_missing_secrets\ndef (tmp_path):\n\"\"\"An empty set of names used to mean \"every secret is missing\".\nSo a listing that did not parse reported t…",
+    "test_conformant_caller_passes\ndef (tmp_path):\nassert _check(tmp_path, caller=_caller(PIN))[\"status\"] == \"pass\"",
+    "test_declared_pin_unreachable_is_unknown_never_green\ndef (tmp_path):\ngh = _fake_gh(fail_on=(\"RECOMMENDED_CALLER_PIN\",))\nassert _check(tmp_path, caller=_caller(PIN), gh=gh)[\"status\"] == \"unknown\"\n# ---…",
+    "test_an_unreadable_remote_is_unknown_never_a_repository_defect\ndef (tmp_path, path):\n\"\"\"`2026-08-17-factory-capability-checks-spec.md`: a missing or failing\ncredential must produce `unknown`, never `p…",
+    "test_one_estate_wide_cause_is_one_finding_and_not_one_per_repository\ndef (tmp_path):\n\"\"\"`render_factory` groups findings on (check id, message, fix) and lists the\naffected repositories on the group's …",
+    "test_a_repository_this_reader_cannot_see_is_unknown_not_a_missing_caller\ndef (tmp_path):\n\"\"\"A contents 404 is ambiguous and must not be believed on its own.\nGitHub answers 404 for a file that is not t…",
+    "test_content_that_does_not_decode_is_unknown_rather_than_an_absent_file\ndef (tmp_path, body):\n\"\"\"The last way an absence can be manufactured, and the one a mutation run\nfound unpinned: GitHub answered…",
+    "test_a_transient_failure_is_not_turned_into_an_absence_by_the_probe\ndef (tmp_path):\n\"\"\"The 404 test comes FIRST, before the repository probe.\nProbing the repository to disambiguate is only sound for a…",
+    "test_a_declared_non_target_with_no_caller_is_not_applicable\ndef (tmp_path):\n\"\"\"ADR-0015: 'a repository that declares itself not-a-target must read\nnot-applicable on runner.caller -- never violation.' …",
+    "test_a_stale_checkout_does_not_hide_a_declaration_the_repository_made\ndef (tmp_path):\n\"\"\"`factory-runner` on 2026-09-12: its default branch declares\n`factory_target = false` with ADR-0015's reasoning,…",
+    "test_no_declaration_and_no_caller_is_not_applicable\ndef (tmp_path):\n\"\"\"The case that moves, 2026-09-11: absence of `factory-target.toml` means\nNOT a target, so a repository that never opted in stops b…",
+    "test_no_declaration_while_hosting_a_caller_is_a_violation\ndef (tmp_path):\n\"\"\"Under absence-means-no a repository hosting a caller is dispatchable\nwhile nothing says it is meant to be, which is a viola…",
+    "test_silence_beside_a_caller_asks_for_a_declaration_rather_than_a_deletion\ndef (tmp_path):\n\"\"\"The two ways of not being a target want OPPOSITE remedies, and only the\nmessage distinguished them at firs…",
+    "test_declaring_non_target_while_hosting_a_caller_stays_a_violation\ndef (tmp_path):\n\"\"\"The dangerous inverse: dispatchable but not intended. Q1 turns a Q2\nVIOLATION into not-applicable; it never turns …",
+    "test_declaring_target_true_leaves_the_check_unchanged\ndef (tmp_path):\nassert _check(tmp_path, declaration=TARGET)[\"status\"] == \"violation\"",
+    "test_an_unreadable_declaration_is_unknown_never_a_pass_or_an_excuse\ndef (tmp_path, body):\n\"\"\"A declaration file that exists and cannot be read is neither an opt-in\nnor the deliberate silence of absenc…",
+    "test_an_unreadable_declaration_beats_the_caller_check\ndef (tmp_path):\n\"\"\"Order matters: the declaration is read first, so a repository that both\nhosts a caller and carries a broken declaration reads `…",
+]
+covers = [
+    "733a5982e8e9b22a",
+    "9c62976e2a68b36d",
+    "7aaf2237b7d87b65",
+    "41144dbb0bb218ef",
+    "28bcbdbb30279be2",
+    "520d52ad80e660a8",
+    "a0fba964e6f0cec2",
+    "03e352889d7deb56",
+    "585cb56db792a14e",
+    "df403a2cebddf9bb",
+    "72878db016ba09c0",
+    "db7285b1de9ff4eb",
+    "fa1ce8115ec00de2",
+    "2cbd4dd3ae1dfa6f",
+    "225de52b654ed854",
+    "d681ec731be037ae",
+    "0dbe3f92cd27891e",
+    "ff6a3b7a5db28dde",
+    "025b628a45581c05",
+    "f5a603fa4671d1fd",
+    "5f7e52973dee88a0",
+    "23ab714abad24887",
+    "3add37dfb15413e2",
+    "5e03fef8dcadac08",
+    "1970c20228627298",
+    "8ca505b65b3b7e27",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). This file tests a module deleted in the same diff: portfolio onboard, portfolio sds-ready, or a helper only they used. Both commands only judged whether a repository could be admitted to version 1's factory, and no other code imports these modules."
+recorded = "2026-12-19T23:22:33+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "The tests exercise onboard_checks.py, deleted in this diff, and nothing left in src imports it. No surviving test is lost: the remaining suite passes, and of 325 single-statement mutants in the surviving portfolio modules none is caught only by the removed tests."
+recorded = "2026-12-19T23:28:26+00:00"

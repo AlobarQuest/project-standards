@@ -1,0 +1,44 @@
+path = "tests/test_onboard_checks_profile.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "14 test(s) removed: test_security_block_fires, test_security_unknown_never_green, test_non_bws_repo_passes_without_manifest, test_bws_repo_missing_manifest_fires, test_bws_repo_missing_governance_entry_fires, ..."
+evidence = [
+    "test_security_block_fires\ndef (monkeypatch, make_repo, security_env):\nrepo = make_repo(\"x\")\nmonkeypatch.setattr(onboard_checks, \"check_security\", lambda r: _base(VIOLATION))\nresult = check_security_cl…",
+    "test_security_unknown_never_green\ndef (monkeypatch, make_repo, security_env):\nrepo = make_repo(\"x\")\nmonkeypatch.setattr(onboard_checks, \"check_security\", lambda r: _base(\"unknown\"))\nassert check_secur…",
+    "test_non_bws_repo_passes_without_manifest\ndef (monkeypatch, make_repo, security_env):\nrepo = make_repo(\"x\")\nmonkeypatch.setattr(onboard_checks, \"check_security\", lambda r: _base(PASS))\nmonkeypatch.set…",
+    "test_bws_repo_missing_manifest_fires\ndef (monkeypatch, make_repo, security_env):\nrepo = make_repo(\"x\")\nmonkeypatch.setattr(onboard_checks, \"check_security\", lambda r: _base(PASS))\nmonkeypatch.setattr(…",
+    "test_bws_repo_missing_governance_entry_fires\ndef (monkeypatch, make_repo, security_env):\nrepo = make_repo(\"x\", files={\".bws-secrets.toml\": \"# manifest\\n\"})\nmonkeypatch.setattr(onboard_checks, \"check_s…",
+    "test_bws_repo_fully_registered_passes\ndef (monkeypatch, make_repo, security_env):\nrepo = make_repo(\"x\", files={\".bws-secrets.toml\": \"# manifest\\n\"})\nmonkeypatch.setattr(onboard_checks, \"check_security…",
+    "test_uuid_probe_failure_is_unknown\ndef (monkeypatch, make_repo, security_env):\nrepo = make_repo(\"x\")\nmonkeypatch.setattr(onboard_checks, \"check_security\", lambda r: _base(PASS))\nmonkeypatch.setattr(on…",
+    "test_profile_missing_fires_naming_registered\ndef (make_repo):\nrepo = make_repo(\"x\", files={\"PROJECT.md\": _manifest()})\nresult = check_profile_declared(repo, registered_profiles=REGISTERED)\nassert resu…",
+    "test_profile_unknown_name_fires\ndef (make_repo):\nrepo = make_repo(\"x\", files={\"PROJECT.md\": _manifest(\"delivery_profile: nope\\n\")})\nresult = check_profile_declared(repo, registered_profiles=REGISTERED…",
+    "test_profile_registered_passes\ndef (make_repo):\nrepo = make_repo(\"x\", files={\"PROJECT.md\": _manifest(\"delivery_profile: software-delivery\\n\")})\nassert check_profile_declared(repo, registered_profiles=…",
+    "test_profile_no_manifest_fires\ndef (make_repo):\nrepo = make_repo(\"x\")\nassert check_profile_declared(repo, registered_profiles=REGISTERED)[\"status\"] == \"violation\"",
+    "test_registered_profiles_unavailable_is_unknown\ndef (make_repo):\nrepo = make_repo(\"x\", files={\"PROJECT.md\": _manifest(\"delivery_profile: software-delivery\\n\")})\nassert check_profile_declared(repo, reg…",
+    "test_live_registered_profiles_parses_lines\ndef (monkeypatch):\ndef fake_run(cmd, cwd=None, env=None, timeout=None):\nassert cmd[:3] == [\"uv\", \"run\", \"--project\"]\nreturn subprocess.CompletedProcess(\nargs…",
+    "test_live_registered_profiles_failure_returns_none\ndef (monkeypatch):\nmonkeypatch.setattr(onboard_checks, \"_run\", lambda *a, **k: None)\nassert onboard_checks.registered_profiles() is None",
+]
+covers = [
+    "07f238378924512a",
+    "4cd9c4b4c4558e11",
+    "42e668d53e795a38",
+    "8340dff9130695a7",
+    "91df66859c5a45fd",
+    "2e04215c2ee5ac10",
+    "db5080f41396a322",
+    "8d2135485e84cbe3",
+    "ba6b152f4b6794f8",
+    "fd53fe827b886941",
+    "ec24cf1e76e55c10",
+    "606a608277e0065b",
+    "db294a45a8484042",
+    "31718c3aae13546d",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). This file tests a module deleted in the same diff: portfolio onboard, portfolio sds-ready, or a helper only they used. Both commands only judged whether a repository could be admitted to version 1's factory, and no other code imports these modules."
+recorded = "2026-12-19T23:22:33+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "The tests exercise check_profile_declared and check_security_clean in onboard_checks.py, deleted in this diff. The underlying checkers.check_security stays and has its own tests for block, warn-only, unavailable and unreadable scanner results. No surviving test is lost: the remaining suite passes, and of 325 single-statement mutants in the surviving portfolio modules none is caught only by the removed tests."
+recorded = "2026-12-19T23:28:28+00:00"

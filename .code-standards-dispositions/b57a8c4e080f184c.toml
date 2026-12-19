@@ -1,0 +1,46 @@
+path = "tests/test_sds_ready.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "15 test(s) removed: test_run_all_checks_measures_the_named_repository, test_no_github_origin_exits_2_and_writes_nothing, test_not_a_directory_exits_2, test_gaps_write_handoff_and_exit_1, test_devon_gaps_write_tasks, ..."
+evidence = [
+    "test_run_all_checks_measures_the_named_repository\ndef (repo, portfolio_env, monkeypatch):\n\"\"\"A named repository is measured whatever it declares.\"\"\"\nfrom portfolio.factory_checks import FACTORY_CHECKS…",
+    "test_no_github_origin_exits_2_and_writes_nothing\ndef (make_repo, portfolio_env, monkeypatch, capsys):\nrepo = make_repo(\"bare\")\n_install(monkeypatch, _all_pass())\nassert sds_ready.run(repo, gh=_gh, gh_…",
+    "test_not_a_directory_exits_2\ndef (portfolio_env, tmp_path):\nassert sds_ready.run(tmp_path / \"nope\", gh=_gh, gh_read=_gh_read) == 2",
+    "test_gaps_write_handoff_and_exit_1\ndef (repo, portfolio_env, monkeypatch, capsys):\nchecks = _with(_all_pass(), \"code.onboarded\", \"violation\", [{\"id\": \"x\", \"message\": \"m\"}])\n_install(monkeypatch, check…",
+    "test_devon_gaps_write_tasks\ndef (repo, portfolio_env, monkeypatch):\n_install(monkeypatch, _with(_all_pass(), \"sds.decisions\", \"violation\"))\nassert sds_ready.run(repo, gh=_gh, gh_read=_gh_read) == 1\nas…",
+    "test_unreadable_default_branch_reads_unknown\ndef (repo, portfolio_env, monkeypatch):\n_install(monkeypatch, _with(_all_pass(), \"code.onboarded\", \"violation\"))\nassert sds_ready.run(repo, gh=_gh, gh_read…",
+    "test_ready_removes_stale_files_and_exits_0\ndef (repo, portfolio_env, monkeypatch):\nhome = _home(portfolio_env)\nhome.mkdir(parents=True)\n(home / HANDOFF_FILE).write_text(\"stale\")\n(home / TASKS_FILE).wr…",
+    "test_redeploys_exits_3\ndef (repo, portfolio_env, monkeypatch, capsys):\nchecks = _with(\n_all_pass(),\n\"sds.landing_inert\",\n\"violation\",\n[{\"id\": \"sds.refused-redeploys\", \"message\": \"landing redeploys\"}],…",
+    "test_internal_error_exits_2_and_writes_nothing\ndef (repo, portfolio_env, monkeypatch, capsys):\nstale = _home(portfolio_env)\nstale.mkdir(parents=True)\n(stale / HANDOFF_FILE).write_text(\"keep\")\n_install…",
+    "test_cli_wires_sds_ready\ndef (repo, portfolio_env, monkeypatch):\n_install(monkeypatch, _all_pass())\ncalls = []\ndef fake_run(path):\ncalls.append(path)\nreturn sds_ready.run(path, gh=_gh, gh_read=_gh_rea…",
+    "test_unwritable_output_exits_2\ndef (repo, portfolio_env, monkeypatch, capsys):\n(portfolio_env / \"onboarding\").write_text(\"a file where the directory belongs\")\n_install(monkeypatch, _with(_all_pass(), …",
+    "test_refusal_with_repository_work_still_writes_the_handoff\ndef (repo, portfolio_env, monkeypatch):\nchecks = _with(_all_pass(), \"code.onboarded\", \"violation\")\nchecks = _with(\nchecks,\n\"sds.landing_inert…",
+    "test_decisions_are_keyed_on_the_slug_not_the_folder\ndef (repo, portfolio_env, monkeypatch):\nseen = []\nmonkeypatch.setattr(\nsds_ready, \"check_decisions\", lambda key: seen.append(key) or _check(\"sds.dec…",
+    "test_onboard_measures_factory_checks_on_a_repository_declaring_no_profile\ndef (repo, monkeypatch):\n\"\"\"`portfolio onboard` measures the repository it is named. A `delivery_profile` once\ndecided whether…",
+    "test_onboard_reports_unknown_factory_checks_for_a_repository_with_no_origin\ndef (\nmake_repo, monkeypatch\n):\n\"\"\"With no origin there is no repository to probe: never a bare directory name.\"\"\"\nfrom port…",
+]
+covers = [
+    "bf5b15ae25d3b9fc",
+    "33947830b97ece5e",
+    "b0de42426084ecad",
+    "6d06f1846f754e91",
+    "3f3c69e6424bf617",
+    "6802cd1ec3f413a0",
+    "fc06d6e0273a9082",
+    "d84547d70fedcfb4",
+    "1089a6a1385c026c",
+    "81d1f79ab7e6c17f",
+    "4c74f197a10c65e3",
+    "103d801849ba1266",
+    "72b1b3ff30560ccc",
+    "9e417613e9c91f7c",
+    "ea9ce93cc436b8ee",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). This file tests a module deleted in the same diff: portfolio onboard, portfolio sds-ready, or a helper only they used. Both commands only judged whether a repository could be admitted to version 1's factory, and no other code imports these modules."
+recorded = "2026-12-19T23:22:35+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "The tests exercise sds_ready.py and its CLI branch, deleted in this diff, and nothing left in src imports it. No surviving test is lost: the remaining suite passes, and of 325 single-statement mutants in the surviving portfolio modules none is caught only by the removed tests."
+recorded = "2026-12-19T23:28:28+00:00"

@@ -1,0 +1,42 @@
+path = "tests/test_onboard_checks_ci.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "13 test(s) removed: test_code_onboarded_missing_manifest_fires, test_code_onboarded_missing_workflow_fires, test_code_onboarded_passes, test_ci_executed_reads_collected_count, test_ci_executed_zero_collected_fires, ..."
+evidence = [
+    "test_code_onboarded_missing_manifest_fires\ndef (tmp_path):\nrepo = _repo(tmp_path, {\".github/workflows/quality.yml\": \"name: Quality\\n\"})\nresult = check_code_onboarded(repo)\nassert result[\"status\"] == \"…",
+    "test_code_onboarded_missing_workflow_fires\ndef (tmp_path):\nrepo = _repo(tmp_path, {\".code-standards.toml\": \"[languages]\\n\"})\nresult = check_code_onboarded(repo)\nassert result[\"status\"] == \"violation\"\n…",
+    "test_code_onboarded_passes\ndef (tmp_path):\nrepo = _repo(tmp_path, ONBOARDED)\nassert check_code_onboarded(repo)[\"status\"] == \"pass\"",
+    "test_ci_executed_reads_collected_count\ndef (tmp_path):\nrepo = _repo(tmp_path, ONBOARDED)\ngh = _fake_gh(run_list=RUN_OK, log=\"...\\ncollected 227 items\\n...\")\nresult = check_ci_executed(repo, gh=gh)\nass…",
+    "test_ci_executed_zero_collected_fires\ndef (tmp_path):\nrepo = _repo(tmp_path, ONBOARDED)\ngh = _fake_gh(run_list=RUN_OK, log=\"collected 0 items\\n\")\nresult = check_ci_executed(repo, gh=gh)\nassert result[…",
+    "test_ci_executed_green_but_ran_nothing_fires\ndef (tmp_path):\n\"\"\"The trap this check exists for: conclusion success, no collected line.\"\"\"\nrepo = _repo(tmp_path, ONBOARDED)\ngh = _fake_gh(run_list=RUN_O…",
+    "test_ci_executed_failed_conclusion_fires\ndef (tmp_path):\nrepo = _repo(tmp_path, ONBOARDED)\ngh = _fake_gh(run_list=json.dumps([{\"databaseId\": 42, \"conclusion\": \"failure\"}]))\nresult = check_ci_executed(…",
+    "test_ci_executed_gh_unavailable_is_unknown_never_green\ndef (tmp_path):\nrepo = _repo(tmp_path, ONBOARDED)\nresult = check_ci_executed(repo, gh=_fake_gh(run_list=None))\nassert result[\"status\"] == \"unknow…",
+    "test_ci_executed_no_runs_is_unknown\ndef (tmp_path):\nrepo = _repo(tmp_path, ONBOARDED)\nresult = check_ci_executed(repo, gh=_fake_gh(run_list=\"[]\"))\nassert result[\"status\"] == \"unknown\"",
+    "test_ci_executed_accepts_quiet_mode_passed_line\ndef (tmp_path):\n\"\"\"pytest -q never prints 'collected N items' — 'N passed' is equally\nstrong execution evidence (found live: change-manager, 105 passed)…",
+    "test_ci_executed_no_tests_ran_quiet_mode_fires\ndef (tmp_path):\nrepo = _repo(tmp_path, ONBOARDED)\ngh = _fake_gh(run_list=RUN_OK, log=\"no tests ran in 0.01s\\n\")\nassert check_ci_executed(repo, gh=gh)[\"st…",
+    "test_ci_executed_in_progress_run_is_unknown_not_violation\ndef (tmp_path):\nrepo = _repo(tmp_path, ONBOARDED)\ngh = _fake_gh(run_list=json.dumps([{\"databaseId\": 42, \"conclusion\": None}]))\nresult = check_…",
+    "test_ci_without_quality_workflow_names_the_cause\ndef (tmp_path):\nrepo = _repo(tmp_path, {\".code-standards.toml\": \"[languages]\\n\"})\nresult = check_ci_executed(repo, gh=lambda a: None)\nassert result[\"st…",
+]
+covers = [
+    "3d03b2a6613ded0a",
+    "cae5fb72d936bd94",
+    "6bfec75eb5f7f508",
+    "4aa4ed86a8a3836a",
+    "5e1ae4f5c4335665",
+    "eded003ab6c118ac",
+    "4f39c456517bf21c",
+    "12d6e28d689ee64e",
+    "64076f9b39f57253",
+    "fbd2c1025de58ba6",
+    "1f3e136ce2ec896b",
+    "68e851b66adbf3df",
+    "51c021937f086598",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). This file tests a module deleted in the same diff: portfolio onboard, portfolio sds-ready, or a helper only they used. Both commands only judged whether a repository could be admitted to version 1's factory, and no other code imports these modules."
+recorded = "2026-12-19T23:22:32+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "The tests exercise onboard_checks.py, deleted in this diff, and nothing left in src imports it. No surviving test is lost: the remaining suite passes, and of 325 single-statement mutants in the surviving portfolio modules none is caught only by the removed tests."
+recorded = "2026-12-19T23:28:26+00:00"

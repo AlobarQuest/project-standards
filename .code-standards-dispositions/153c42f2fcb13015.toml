@@ -1,0 +1,23 @@
+path = ".github/workflows/secret-fingerprint.yml"
+pattern = "RH-15"
+kind = "gate-file-deleted"
+detail = "gate file deleted: the file was deleted"
+evidence = [
+    "the file was deleted",
+]
+covers = [
+    "4470648c1e1c2339",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). This hourly workflow only prints fingerprints of two factory secrets for the rotation executor, whose access the Warden removed on 2026-12-19. It checks nothing on a push or pull request."
+recorded = "2026-12-19T23:29:17+00:00"
+
+[decision]
+answer = "keep"
+words = "\"Yes, delete the two workflow files. Yes, i approve of you deleting the 2 .yml files\" (2026-12-19, answering: \"Do you approve deleting `factory-runner-pilot.yml` and `secret-fingerprint.yml` from project-standards?\")"
+recorded = "2026-12-19T23:29:18+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "The reason now describes this workflow. On origin/main it has only an hourly schedule trigger, prints a hash prefix and length of two secrets, and asserts nothing. Its one code reader is orchestrator's rotation_worker/github_actions.py. I could not check the statement about the executor's access being removed; the finding that this is no quality gate does not depend on it."
+recorded = "2026-12-19T23:29:34+00:00"

@@ -1,0 +1,44 @@
+path = "tests/test_sds_decisions.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "14 test(s) removed: test_onboarding_dir_lives_under_portfolio_home, test_absent_file_reads_as_all_none, test_absent_file_is_a_violation_listing_both_decisions, test_message_and_fix_name_the_file_and_show_the_format, test_malformed_file_is_a_violation_naming_the_error, ..."
+evidence = [
+    "test_onboarding_dir_lives_under_portfolio_home\ndef (portfolio_env):\nassert onboarding_dir(\"r\") == portfolio_env / \"onboarding\" / \"r\"",
+    "test_absent_file_reads_as_all_none\ndef (portfolio_env):\nassert read_decisions(\"r\") == Decisions(None, None, None)",
+    "test_absent_file_is_a_violation_listing_both_decisions\ndef (portfolio_env):\nout = check_decisions(\"r\")\nassert out[\"id\"] == \"sds.decisions\"\nassert out[\"status\"] == \"violation\"\nassert set(_ids(out)) == …",
+    "test_message_and_fix_name_the_file_and_show_the_format\ndef (portfolio_env):\nout = check_decisions(\"r\")\npath = str(onboarding_dir(\"r\") / DECISIONS_FILE)\nassert path in out[\"fix\"]\nassert \"onboard_reason…",
+    "test_malformed_file_is_a_violation_naming_the_error\ndef (portfolio_env):\n_write(\"r\", \"onboard = \")\nout = check_decisions(\"r\")\nassert out[\"status\"] == \"violation\"\nassert _ids(out) == [\"sds.decisions-un…",
+    "test_wrong_type_or_value_is_unreadable\ndef (portfolio_env, body):\n_write(\"r\", body)\nwith pytest.raises(DecisionsError):\nread_decisions(\"r\")\nassert _ids(check_decisions(\"r\")) == [\"sds.decisions-unreada…",
+    "test_declined_onboarding_is_a_refusal\ndef (portfolio_env):\n_write(\"r\", \"onboard = false\\n\")\nout = check_decisions(\"r\")\nassert out[\"status\"] == \"violation\"\nassert _ids(out) == [\"sds.refused-not-onboard…",
+    "test_declined_onboarding_hides_landing_problems\ndef (portfolio_env):\n_write(\"r\", 'onboard = false\\nlanding = \"redeploys\"\\n')\nassert _ids(check_decisions(\"r\")) == [\"sds.refused-not-onboarding\"]",
+    "test_redeploys_is_a_refusal\ndef (portfolio_env):\n_write(\"r\", 'onboard = true\\nonboard_reason = \"why\"\\nlanding = \"redeploys\"\\n')\nout = check_decisions(\"r\")\nassert out[\"status\"] == \"violation\"\nassert _i…",
+    "test_partial_file_reports_only_the_missing_decision\ndef (portfolio_env):\n_write(\"r\", 'onboard = true\\nonboard_reason = \"why\"\\n')\nassert _ids(check_decisions(\"r\")) == [\"sds.decide-landing\"]",
+    "test_landing_only_reports_the_onboard_decision\ndef (portfolio_env):\n_write(\"r\", 'landing = \"inert\"\\n')\nassert _ids(check_decisions(\"r\")) == [\"sds.decide-onboard\"]",
+    "test_onboard_true_requires_a_reason\ndef (portfolio_env, reason):\n_write(\"r\", f'onboard = true\\n{reason}landing = \"inert\"\\n')\nout = check_decisions(\"r\")\nassert out[\"status\"] == \"violation\"\nassert _ids(…",
+    "test_complete_inert_decision_passes\ndef (portfolio_env):\n_write(\"r\", 'onboard = true\\nonboard_reason = \"why\"\\nlanding = \"inert\"\\n')\nout = check_decisions(\"r\")\nassert out[\"status\"] == \"pass\"\nassert out…",
+    "test_repo_key_is_the_slug_with_slashes_replaced\ndef ():\nassert repo_key(\"AlobarQuest/RentVSBuyGA\") == \"AlobarQuest__RentVSBuyGA\"",
+]
+covers = [
+    "9fac371f2f6757b3",
+    "298173e4bd3c801b",
+    "56ff4bd677758395",
+    "68cbd992c1efd30a",
+    "ce76a51a5d649cc5",
+    "0cd006fe3b149b7a",
+    "e6a2d7132d8431ec",
+    "68eb9cf0610c8563",
+    "e5659d9880a3bf1c",
+    "e4d45aaac2993fe1",
+    "8e73c8f0f6c43f7a",
+    "ad12ebafd13330e7",
+    "a9f39521b8fa33fb",
+    "0acf052cf9e10342",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). This file tests a module deleted in the same diff: portfolio onboard, portfolio sds-ready, or a helper only they used. Both commands only judged whether a repository could be admitted to version 1's factory, and no other code imports these modules."
+recorded = "2026-12-19T23:22:34+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "The tests exercise sds_decisions.py, deleted in this diff, and nothing left in src imports it. No surviving test is lost: the remaining suite passes, and of 325 single-statement mutants in the surviving portfolio modules none is caught only by the removed tests."
+recorded = "2026-12-19T23:28:27+00:00"

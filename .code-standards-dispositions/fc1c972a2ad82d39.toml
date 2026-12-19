@@ -1,0 +1,22 @@
+path = "tests/test_validator.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "3 test(s) removed: test_a_malformed_declaration_file_is_a_fail, test_a_well_formed_declaration_is_clean, test_no_declaration_file_is_clean"
+evidence = [
+    "test_a_malformed_declaration_file_is_a_fail\ndef (make_repo):\n\"\"\"`runner.caller` reports a broken `factory-target.toml` as `unknown`, but\nonly to someone already running the kit against that repository…",
+    "test_a_well_formed_declaration_is_clean\ndef (make_repo):\nrepo = make_repo(\n\"x\",\nfiles={\n\"PROJECT.md\": _good_active(),\n\"package.json\": '{\"version\":\"1.0.0\"}',\n\"factory-target.toml\": 'factory_target = tr…",
+    "test_no_declaration_file_is_clean\ndef (make_repo):\n\"\"\"Absence means not a target, which is an answer rather than a defect --\n`lint` must not report the estate's every non-target repository.\"\"\"\nrepo = …",
+]
+covers = [
+    "9788a7a8e216e5b5",
+    "ece9bb0309360cb7",
+    "b837f19ce78b6594",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). The lint for a malformed factory-target.toml is removed, because only orchestrator and the removed admission commands read that file. These 3 tests cover only that lint."
+recorded = "2026-12-19T23:22:36+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "All three tests cover only the factory-target.toml lint removed from validator.lint; other lint tests stay. Outside orchestrator I found no code in the repositories available here that reads that file. No surviving test is lost: the remaining suite passes, and of 325 single-statement mutants in the surviving portfolio modules none is caught only by the removed tests."
+recorded = "2026-12-19T23:28:25+00:00"
