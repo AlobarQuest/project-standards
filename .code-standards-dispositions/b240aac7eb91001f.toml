@@ -1,0 +1,23 @@
+path = ".github/workflows/factory-runner-pilot.yml"
+pattern = "RH-15"
+kind = "gate-file-deleted"
+detail = "gate file deleted: the file was deleted"
+evidence = [
+    "the file was deleted",
+]
+covers = [
+    "4470648c1e1c2339",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). This workflow is manual-only and runs a factory work unit that only orchestrator can issue. It checks nothing on a push or pull request, so no gate on this repository gets weaker."
+recorded = "2026-12-19T23:22:30+00:00"
+
+[decision]
+answer = "keep"
+words = "\"Yes, delete the two workflow files. Yes, i approve of you deleting the 2 .yml files\" (2026-12-19, answering: \"Do you approve deleting `factory-runner-pilot.yml` and `secret-fingerprint.yml` from project-standards?\")"
+recorded = "2026-12-19T23:26:28+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "Judging the reason only; the deletion still needs the owner's decision. The reason is accurate: on origin/main the workflow has only a workflow_dispatch trigger, takes an orchestrator work-unit id, and calls the factory-runner reusable workflow. quality.yml is untouched."
+recorded = "2026-12-19T23:28:24+00:00"

@@ -1,0 +1,22 @@
+path = "tests/test_factory_target_contract.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "3 test(s) removed: test_the_case_table_is_unchanged, test_the_case_table_covers_all_three_answers, test_parse_declaration_answers_what_the_table_says"
+evidence = [
+    "test_the_case_table_is_unchanged\ndef ():\n\"\"\"A one-sided edit here means the orchestrator's copy has silently drifted.\"\"\"\ncanonical = json.dumps(\njson.loads(FIXTURE.read_text(encoding=\"utf-8\")), sort_k…",
+    "test_the_case_table_covers_all_three_answers\ndef ():\n\"\"\"Without this, a table of only well-formed files would agree trivially.\"\"\"\nassert {case[\"target\"] for case in golden_cases()} == {True, False, No…",
+    "test_parse_declaration_answers_what_the_table_says\ndef (case):\nassert _answer(case[\"text\"]) is case[\"target\"]",
+]
+covers = [
+    "0bd786e512d452ce",
+    "a2d49f1b143000c6",
+    "fab2143ca63da8cc",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). These tests held factory_target.py to a case table shared with two readers in orchestrator, so that all three read factory-target.toml the same way. factory_target.py is deleted in the same diff and orchestrator is retired, so there are no readers left to keep in step here."
+recorded = "2026-12-19T23:29:18+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "The reason now says this was a contract sharing one case table with two orchestrator readers. This repository's reader is deleted, so its side of the contract has no subject; orchestrator keeps its own copy of the table and its own test."
+recorded = "2026-12-19T23:29:36+00:00"

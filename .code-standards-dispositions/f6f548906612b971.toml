@@ -1,0 +1,20 @@
+path = "tests/test_schema.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "2 test(s) removed: test_a_leftover_factory_target_key_warns_that_it_moved, test_the_moved_key_warns_rather_than_fails"
+evidence = [
+    "test_a_leftover_factory_target_key_warns_that_it_moved\ndef (key):\n\"\"\"The declaration moved to `factory-target.toml` on 2026-09-11. Nothing\nreads these keys any more, so one left behind is decoration t…",
+    "test_the_moved_key_warns_rather_than_fails\ndef ():\n\"\"\"WARN, not FAIL, and the reason is mechanical: `project.manifest` is an\nADMISSION check whose status comes from `lint`'s FAILs, so a FAIL here\nwoul…",
+]
+covers = [
+    "5185ab8381fb3fa0",
+    "acf59f91f77f1037",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). The removed check warned that factory_target keys in PROJECT.md had moved to factory-target.toml. Nothing reads that file now, so the warning would send people to a dead setting."
+recorded = "2026-12-19T23:22:34+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "Both tests cover only the factory_target_moved warning in schema.validate_frontmatter, deleted in the same diff; the other frontmatter tests stay. No surviving test is lost: the remaining suite passes, and of 325 single-statement mutants in the surviving portfolio modules none is caught only by the removed tests."
+recorded = "2026-12-19T23:28:25+00:00"

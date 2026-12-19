@@ -1,0 +1,34 @@
+path = "tests/test_onboard_checks_git.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "9 test(s) removed: test_current_clean_checkout_passes, test_origin_advanced_fires_with_fix_commands, test_dirty_worktree_fires, test_dirty_detail_lists_the_dirty_paths, test_dirty_detail_caps_the_listed_paths, ..."
+evidence = [
+    "test_current_clean_checkout_passes\ndef (tmp_path):\n_, checkout = _clone_with_origin(tmp_path)\nresult = check_git_current(checkout)\nassert result[\"id\"] == \"git.current\"\nassert result[\"status\"] == \"pass…",
+    "test_origin_advanced_fires_with_fix_commands\ndef (tmp_path):\norigin, checkout = _clone_with_origin(tmp_path)\n_advance_origin(origin)\nresult = check_git_current(checkout)\nassert result[\"status\"] == \"vi…",
+    "test_dirty_worktree_fires\ndef (tmp_path):\n_, checkout = _clone_with_origin(tmp_path)\n(checkout / \"README.md\").write_text(\"dirty\\n\")\nresult = check_git_current(checkout)\nassert result[\"status\"] == \"vio…",
+    "test_dirty_detail_lists_the_dirty_paths\ndef (tmp_path):\n_, checkout = _clone_with_origin(tmp_path)\n(checkout / \"README.md\").write_text(\"dirty\\n\")\n(checkout / \"DEPLOY-HANDOFF.md\").write_text(\"devon's\\n…",
+    "test_dirty_detail_caps_the_listed_paths\ndef (tmp_path):\n_, checkout = _clone_with_origin(tmp_path)\nfor n in range(23):\n(checkout / f\"stray-{n:02d}.txt\").write_text(\"x\\n\")\nmessage = check_git_current(c…",
+    "test_missing_origin_is_unmeasured_never_green\ndef (tmp_path):\nrepo = tmp_path / \"loner\"\nrepo.mkdir()\n(repo / \"README.md\").write_text(\"x\\n\")\nfor argv in (\n[\"init\", \"-q\", \"-b\", \"main\"],\n[\"add\", \"-A\"],\n[…",
+    "test_the_check_leaves_the_working_tree_byte_identical\ndef (tmp_path, origin_moved):\n\"\"\"The module docstring's read-only claim, split the way it is actually true.\nThe kit is read-only against the targe…",
+    "test_the_working_tree_fingerprint_would_notice_a_write\ndef (tmp_path):\n\"\"\"Positive control for the test above: a fingerprint that discriminates.\nWithout this, a `_tree_fingerprint` that returned `{}` …",
+    "test_the_working_tree_fingerprint_would_notice_a_same_content_rewrite\ndef (tmp_path):\n\"\"\"Second control, because `st_mtime_ns` is the component nothing else pins.\nThe control above changes content, si…",
+]
+covers = [
+    "7e78f78e03bfef5f",
+    "5c29f15fce8eccdc",
+    "81b0b8f1f4e5aed2",
+    "8f8299a17e417591",
+    "a4be597f42f4c463",
+    "7843d11c63aea74a",
+    "475916206e482c0b",
+    "2800718cb5dbbf49",
+    "143c03951b4006a7",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). This file tests a module deleted in the same diff: portfolio onboard, portfolio sds-ready, or a helper only they used. Both commands only judged whether a repository could be admitted to version 1's factory, and no other code imports these modules."
+recorded = "2026-12-19T23:22:32+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "The tests exercise onboard_checks.py, deleted in this diff, and nothing left in src imports it. No surviving test is lost: the remaining suite passes, and of 325 single-statement mutants in the surviving portfolio modules none is caught only by the removed tests."
+recorded = "2026-12-19T23:28:26+00:00"

@@ -1,0 +1,82 @@
+path = "tests/test_sds_render.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "33 test(s) removed: test_handoff_is_deterministic, test_handoff_carries_anti_goals_and_rerun_command, test_handoff_states_the_post_merge_sequence_in_order, test_handoff_explains_placeholders_and_the_portfolio_command, test_handoff_states_the_repository_facts, ..."
+evidence = [
+    "test_handoff_is_deterministic\ndef ():\nassert render_handoff(FACTS, ALL_GAPS) == render_handoff(FACTS, ALL_GAPS)\nassert \"2026\" not in render_handoff(FACTS, ALL_GAPS)  # no dates leak in",
+    "test_handoff_carries_anti_goals_and_rerun_command\ndef ():\ntext = render_handoff(FACTS, ALL_GAPS)\nassert INSTRUCTION in text\nassert ANTI_GOAL_1 in text and ANTI_GOAL_2 in text\nassert \"Never deploy\" in …",
+    "test_handoff_states_the_post_merge_sequence_in_order\ndef ():\ntext = render_handoff(FACTS, ALL_GAPS)\nrerun = text[text.index(\"## Rerun\") :]\nphrases = [\n\"Work on a branch\",\n\"Open a pull request\",\n\"Merge…",
+    "test_handoff_explains_placeholders_and_the_portfolio_command\ndef ():\ntext = render_handoff(FACTS, ALL_GAPS)\nfacts = text[text.index(\"## Repository facts\") : text.index(\"## Repository work\")]\nassert \"`…",
+    "test_handoff_states_the_repository_facts\ndef ():\ntext = render_handoff(FACTS, ALL_GAPS)\nfor fact in (\"demo\", \"AlobarQuest/demo\", \"`main`\", \"/repos/demo\", \"`pyproject.toml`\"):\nassert fact in text",
+    "test_handoff_names_the_standards_by_path\ndef ():\ntext = render_handoff(FACTS, CLEAN)\nassert \"~/Developer/code-standards/STANDARDS.md\" in text\nassert SECURITY_SCAN_COMMAND in text\nassert \"query Code Br…",
+    "test_handoff_has_one_subsection_per_repository_check_in_verdict_order\ndef ():\ntext = render_handoff(FACTS, ALL_GAPS)\npositions = [text.index(f\"### `{c['id']}`\") for c in ALL_GAPS.repository]\nassert po…",
+    "test_handoff_carries_no_devon_or_onboarding_check\ndef ():\ntext = render_handoff(FACTS, ALL_GAPS)\nfor check_id in owned(\"devon\") + ONBOARDING:\nassert f\"`{check_id}`\" not in text",
+    "test_handoff_never_renders_a_check_fix_string\ndef ():\nassert \"FIX-SENTINEL\" not in render_handoff(FACTS, ALL_GAPS)",
+    "test_handoff_says_when_there_is_no_repository_work\ndef ():\nassert \"no repository work\" in render_handoff(FACTS, CLEAN).split(\"## Repository work\")[1]",
+    "test_handoff_headings_are_well_formed\ndef (v):\nlevels = _headings(render_handoff(FACTS, v))\nassert levels.count(1) == 1 and levels[0] == 1\nassert all(b - a <= 1 for a, b in zip(levels, levels[1:], str…",
+    "test_tasks_name_the_decisions_file_path\ndef (portfolio_env):\ntext = render_tasks(FACTS, ALL_GAPS)\nassert str(onboarding_dir(FACTS.key) / DECISIONS_FILE) in text\nassert f\"```toml\\n{FORMAT}\\n```\" in tex…",
+    "test_tasks_list_each_devon_check_with_its_guidance\ndef (portfolio_env):\ntext = render_tasks(FACTS, ALL_GAPS)\nfor check in ALL_GAPS.devon:\ng = GUIDANCE[check[\"id\"]]\nassert f\"## `{check['id']}`\" in text…",
+    "test_tasks_never_render_a_check_fix_string\ndef (portfolio_env):\nassert \"FIX-SENTINEL\" not in render_tasks(FACTS, ALL_GAPS)",
+    "test_tasks_omit_the_decisions_path_when_decided\ndef (portfolio_env):\nv = verdict(chk(\"factory.pat_access\", VIOLATION, \"no push\"))\nassert DECISIONS_FILE not in render_tasks(FACTS, v)",
+    "test_tasks_say_when_there_is_nothing_to_do\ndef (portfolio_env):\ntext = render_tasks(FACTS, CLEAN)\nassert \"no tasks\" in text\nassert _headings(text) == [1]",
+    "test_tasks_are_deterministic\ndef (portfolio_env):\nassert render_tasks(FACTS, ALL_GAPS) == render_tasks(FACTS, ALL_GAPS)\n# -- summary -----------------------------------------------------------------",
+    "test_summary_asks_the_question_only_when_ready\ndef (portfolio_env):\nassert render_summary(FACTS, CLEAN).endswith(READY_LINE)\ngap = verdict(chk(\"ci.executed\", VIOLATION, \"no tests ran\"))\nfor v in (ALL_…",
+    "test_summary_says_resume_when_in_progress\ndef (portfolio_env):\nv = verdict(onboarding_done=ONBOARDING[:1])\nassert v.ready and v.phase == \"in-progress\"\ntext = render_summary(FACTS, v)\nassert text.endsw…",
+    "test_summary_says_complete_without_a_question\ndef (portfolio_env):\nv = verdict(onboarding_done=ONBOARDING)\nassert v.phase == \"complete\"\ntext = render_summary(FACTS, v)\nassert text.endswith(\"Onboarding…",
+    "test_summary_first_line_names_the_phase\ndef (portfolio_env):\nassert render_summary(FACTS, CLEAN).splitlines()[0] == \"demo: not-started\"",
+    "test_summary_for_a_refused_verdict_asks_nothing\ndef (portfolio_env):\nv = verdict(refusal(\"sds.decisions\", \"sds.refused-redeploys\", \"landing redeploys demo\"))\nassert v.refusals and v.devon == () and v.…",
+    "test_summary_lists_environment_checks_with_their_fix_not_guidance\ndef (portfolio_env):\nv = verdict(chk(\"ci.executed\", UNKNOWN, \"cannot read the run log\"))\ntext = render_summary(FACTS, v)\nassert \"ci.ex…",
+    "test_summary_points_at_the_handoff_and_task_files\ndef (portfolio_env):\ntext = render_summary(FACTS, ALL_GAPS)\nn_repo, n_devon = len(ALL_GAPS.repository), len(ALL_GAPS.devon)\nassert str(onboarding_dir(…",
+    "test_summary_omits_empty_sections\ndef (portfolio_env):\ntext = render_summary(FACTS, CLEAN)\nfor absent in (HANDOFF_FILE, TASKS_FILE, \"Refused\", \"Environment\"):\nassert absent not in text",
+    "test_summary_marks_each_onboarding_action_in_order\ndef (portfolio_env):\nv = verdict(onboarding_done=ONBOARDING[:2])\ntext = render_summary(FACTS, v)\nlines = [f\"  - {i}: {'done' if i in ONBOARDING[:2] e…",
+    "test_summary_is_deterministic\ndef (portfolio_env):\nv = verdict(chk(\"ci.executed\", UNKNOWN, \"x\"), chk(\"git.current\", VIOLATION, \"y\"))\nassert render_summary(FACTS, v) == render_summary(FACTS, v)",
+    "test_summary_renders_fix_only_for_environment_checks\ndef (portfolio_env):\nv = verdict(chk(\"ci.executed\", UNKNOWN, \"x\"), chk(\"git.current\", VIOLATION, \"y\"))\ntext = render_summary(FACTS, v)\nassert \"FIX-…",
+    "test_summary_with_refusal_and_repository_work_asks_nothing\ndef (portfolio_env):\nv = verdict(\nrefusal(\"sds.decisions\", \"sds.refused-not-onboarding\", \"demo is not to be onboarded\"),\nchk(\"ci.executed\", V…",
+    "test_own_prose_avoids_hedging_words\ndef (portfolio_env, monkeypatch):\nblank = {i: Guidance(g.owner, \"\", \"\", \"\") for i, g in GUIDANCE.items()}\nmonkeypatch.setattr(\"portfolio.sds_render.GUIDANCE\", blank…",
+    "test_summary_counts_a_single_check_in_the_singular\ndef (portfolio_env):\nv = verdict(chk(\"ci.executed\", VIOLATION, \"no tests ran\"))\nassert \"Repository work: 1 check.\" in render_summary(FACTS, v)",
+    "test_handoff_does_not_render_an_unknown_default_branch_as_a_checkout\ndef ():\nfacts = dataclasses.replace(FACTS, default_branch=\"unknown\")\ntext = render_handoff(facts, ALL_GAPS)\nassert \"checkout unknow…",
+    "test_handoff_warns_that_the_agents_reruns_lack_credentials\ndef ():\ntext = render_handoff(FACTS, ALL_GAPS)\nrerun = text[text.index(\"## Rerun\") :]\nassert \"lack Devon's credentials\" in rerun\nassert \"`TAS…",
+]
+covers = [
+    "684e619fa3140d3b",
+    "ab2e7e6e81335ad4",
+    "5605c3213c127c49",
+    "2f734159eb332b9f",
+    "97312a04712a8e9b",
+    "f14ecb76108b0440",
+    "1f2b6e812c6dfeb6",
+    "43368127be102460",
+    "6537f3b07261cf57",
+    "63e0a02d74833ed4",
+    "f3ccaf34d6131e27",
+    "da2e008dfb8fd514",
+    "c24bcc5fa2f1061f",
+    "39a5e3aaa3b868e8",
+    "173f3992dcee4e3a",
+    "4bb22678cb847800",
+    "046c20b8c587713b",
+    "095ff44a53917e2a",
+    "926fc407c07dd5e0",
+    "882f9c30a5b0afab",
+    "ba3b24379a62ac80",
+    "c4286f5a452c0fb9",
+    "77c7cc1808f9e56a",
+    "42243c6f09afc223",
+    "9abecbe0b55ada2c",
+    "8ffe4244b480e8c9",
+    "a84987f3f4799a1a",
+    "3b54048d619544a6",
+    "1557a903fbc3bfb7",
+    "9b8206fb1833f8f7",
+    "09ffc79e4d62d6c4",
+    "6aaea1724ed59b47",
+    "4bdf606740b13f10",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). This file tests a module deleted in the same diff: portfolio onboard, portfolio sds-ready, or a helper only they used. Both commands only judged whether a repository could be admitted to version 1's factory, and no other code imports these modules."
+recorded = "2026-12-19T23:22:35+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "The tests exercise sds_render.py and its sds_ helpers, deleted in this diff, and nothing left in src imports it. No surviving test is lost: the remaining suite passes, and of 325 single-statement mutants in the surviving portfolio modules none is caught only by the removed tests."
+recorded = "2026-12-19T23:28:28+00:00"

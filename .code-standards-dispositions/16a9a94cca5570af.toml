@@ -1,0 +1,40 @@
+path = "tests/test_readiness_schema.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "12 test(s) removed: test_schema_version_string, test_green_result_shape, test_admission_violation_fails_admission_and_queues, test_unknown_admission_status_is_not_green, test_settings_only_failure_has_fix_but_no_queue_item, ..."
+evidence = [
+    "test_schema_version_string\ndef ():\nassert SCHEMA_VERSION == \"portfolio-readiness/v1\"",
+    "test_green_result_shape\ndef ():\nresult = build_result(\"brain\", _all_passing(), GENERATED)\nassert result[\"schema\"] == \"portfolio-readiness/v1\"\nassert result[\"repo\"] == \"brain\"\nassert result[\"admission_…",
+    "test_admission_violation_fails_admission_and_queues\ndef ():\nchecks = _all_passing()\nchecks[0] = _failing(ADMISSION_CHECKS[0], remediation={\"summary\": \"make it current\"})\nresult = build_result(\"brain\",…",
+    "test_unknown_admission_status_is_not_green\ndef ():\nchecks = _all_passing()\nchecks[1] = {\n\"id\": ADMISSION_CHECKS[1],\n\"status\": \"unknown\",\n\"details\": [],\n\"fix\": None,\n\"remediation\": None,\n}\nresult = bui…",
+    "test_settings_only_failure_has_fix_but_no_queue_item\ndef ():\n\"\"\"A failed check with no remediation payload (e.g. a settings fix per Q5)\ncontributes its fix text but never a queue item.\"\"\"\nchecks = _al…",
+    "test_advisory_failure_never_affects_admission_or_queue\ndef ():\nchecks = _all_passing()\nchecks[-1] = _failing(ADVISORY_CHECKS[-1], remediation={\"summary\": \"x\"})\nresult = build_result(\"brain\", checks, G…",
+    "test_document_matches_published_schema_required_keys\ndef ():\nschema_path = (\nPath(__file__).resolve().parents[1] / \"schema\" / \"portfolio-readiness.v1.schema.json\"\n)\npublished = json.loads(schema_path.…",
+    "test_a_not_applicable_admission_check_satisfies_admission\ndef ():\n\"\"\"ADR-0015's declaration must retire the finding, not rename it: if\nnot-applicable still failed admission, a repository declaring its…",
+    "test_not_applicable_never_queues_remediation\ndef ():\nchecks = _all_passing()\nchecks[0] = {\n\"id\": ADMISSION_CHECKS[0],\n\"status\": \"not-applicable\",\n\"details\": [],\n\"fix\": \"f\",\n\"remediation\": {\"summary\": …",
+    "test_unknown_and_violation_still_fail_admission\ndef ():\n\"\"\"The other direction, asserted alongside so the loosening is bounded: only\nnot-applicable was added, and a check that could not see is still n…",
+    "test_capability_checks_never_touch_admission_or_the_queue\ndef ():\n\"\"\"Q2 capability is reported, not admitted on. `factory.pat_scope` is\nstructurally unknown for a fine-grained PAT, so an admission con…",
+    "test_capability_checks_are_disjoint_from_admission_and_advisory\ndef ():\nassert not set(CAPABILITY_CHECKS) & set(ADMISSION_CHECKS + ADVISORY_CHECKS)",
+]
+covers = [
+    "8afe565e6e260b6e",
+    "d5f646d89e75d17c",
+    "d82820ce38328d8d",
+    "1dff995e74b1e680",
+    "8468ea5e30daec34",
+    "7f97c93e0d96fa5a",
+    "5f1f1fafac02de90",
+    "cb86007da50220e0",
+    "107bdd36ad21fbb2",
+    "2825a6109964eab8",
+    "b9bac56b7321719b",
+    "6b5ac0ce7947ebd6",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). This file tests a module deleted in the same diff: portfolio onboard, portfolio sds-ready, or a helper only they used. Both commands only judged whether a repository could be admitted to version 1's factory, and no other code imports these modules."
+recorded = "2026-12-19T23:22:33+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "These 12 tests import only readiness_schema.py, which is deleted along with its published JSON schema. intent-packages keeps its own copy of the schema name for create --from-readiness, which no longer has a producer; I reported it. No surviving test is lost: the remaining suite passes, and of 325 single-statement mutants in the surviving portfolio modules none is caught only by the removed tests."
+recorded = "2026-12-19T23:28:25+00:00"

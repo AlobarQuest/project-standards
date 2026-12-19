@@ -1,0 +1,30 @@
+path = "tests/test_factory_target.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "7 test(s) removed: test_a_declaration_reads_its_bool_and_its_reason, test_a_declared_non_target_reads_false_and_its_reason, test_no_file_at_all_is_not_a_target, test_anything_short_of_a_bool_raises_rather_than_guessing, test_the_reason_is_required_on_both_answers, ..."
+evidence = [
+    "test_a_declaration_reads_its_bool_and_its_reason\ndef (tmp_path):\nrepo = _repo(tmp_path, DECLARATION.format(value=\"true\", reason=\"onboarded 2026-09-11\"))\nassert factory_target_declaration(repo) == (Tru…",
+    "test_a_declared_non_target_reads_false_and_its_reason\ndef (tmp_path):\nrepo = _repo(tmp_path, DECLARATION.format(value=\"false\", reason=\"the runner may not self-host\"))\nassert factory_target_declaration…",
+    "test_no_file_at_all_is_not_a_target\ndef (tmp_path):\n\"\"\"ADR-0015 as Devon restated it on 2026-09-11: participation is DECLARED,\nnever assumed, so a repository that has said nothing has not opted in.\nTh…",
+    "test_anything_short_of_a_bool_raises_rather_than_guessing\ndef (tmp_path, body):\n\"\"\"A file that exists and does not say `true` or `false` is neither an\nopt-in nor the deliberate silence of absence. Rea…",
+    "test_the_reason_is_required_on_both_answers\ndef (tmp_path, body):\n\"\"\"Requiring both keys includes the reason on a `true`: a bare `true` becomes\nfolklore, and six months later nobody can say whether it…",
+    "test_a_file_that_is_not_toml_raises\ndef (tmp_path):\nwith pytest.raises(FactoryTargetError, match=\"cannot be read\"):\nfactory_target_declaration(_repo(tmp_path, \"factory_target: true\\n\"))",
+    "test_a_directory_in_the_files_place_is_not_a_declaration\ndef (tmp_path):\n\"\"\"`is_file()` rather than `exists()`: a directory of that name is not a\nfile the reader can open, and raising OSError out of a…",
+]
+covers = [
+    "b942a6e0e9a9b76e",
+    "0f6ff1fd2d11efaf",
+    "1f42682e99ada2b7",
+    "8794bcb51f2f5fee",
+    "f831a576f05a7209",
+    "4106cbf05e49a458",
+    "ee38e6ce9574d4cf",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). These tests cover factory_target.py, deleted in the same diff. Its users were the two removed admission commands and validator.lint, which runs in the nightly scan. The lint's use goes too (see fc1c972a2ad82d39), because only orchestrator and the removed commands acted on factory-target.toml."
+recorded = "2026-12-19T23:29:18+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "The reason now names every user of factory_target.py on origin/main: the modules behind the two removed commands and validator.lint. All are gone at HEAD, and the lint has its own disposition, fc1c972a2ad82d39. The 7 tests import only the deleted module."
+recorded = "2026-12-19T23:29:35+00:00"

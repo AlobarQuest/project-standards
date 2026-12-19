@@ -1,0 +1,24 @@
+path = "tests/test_onboard_cli.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "4 test(s) removed: test_onboard_green_exit_zero_writes_result, test_onboard_admission_failure_exit_one_digest_names_fix, test_onboard_missing_repo_exit_two, test_onboard_internal_error_exit_two"
+evidence = [
+    "test_onboard_green_exit_zero_writes_result\ndef (portfolio_env, make_repo, all_green, capsys):\nrepo = make_repo(\"greenrepo\")\nrc = main([\"onboard\", str(repo)])\nassert rc == 0\nout, err = capsys.readouter…",
+    "test_onboard_admission_failure_exit_one_digest_names_fix\ndef (\nportfolio_env, make_repo, monkeypatch, capsys\n):\ndef fake_run_checks(repo, gh, registered, gh_read=None):\nchecks = [_pass(c) for c in ADM…",
+    "test_onboard_missing_repo_exit_two\ndef (portfolio_env, tmp_path, capsys):\nrc = main([\"onboard\", str(tmp_path / \"nope\")])\nassert rc == 2",
+    "test_onboard_internal_error_exit_two\ndef (portfolio_env, make_repo, monkeypatch, capsys):\ndef boom(repo, gh, registered, gh_read=None):\nraise RuntimeError(\"kit bug\")\nmonkeypatch.setattr(onboard, \"_run…",
+]
+covers = [
+    "b65086c9d57fea7b",
+    "d2334a0184cd41f6",
+    "2d90d6960f424cf9",
+    "b2c4febb49e1fc31",
+]
+reason = "The Warden retired version 1's orchestrator on 2026-12-19 (sds-work #23). This file tests a module deleted in the same diff: portfolio onboard, portfolio sds-ready, or a helper only they used. Both commands only judged whether a repository could be admitted to version 1's factory, and no other code imports these modules."
+recorded = "2026-12-19T23:22:33+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "All four tests run portfolio onboard, deleted with its CLI branch. Nothing imports onboard.py, as stated. One caller remains by subprocess: intent-packages factory_cli.py _run_onboard, a thin passthrough that will now fail with a usage error; I reported it. No surviving test is lost: the remaining suite passes, and of 325 single-statement mutants in the surviving portfolio modules none is caught only by the removed tests."
+recorded = "2026-12-19T23:28:25+00:00"
