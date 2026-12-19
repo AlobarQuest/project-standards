@@ -38,10 +38,9 @@ one, so the fail-open of reporting `pass` without the credential is the one
 outcome this module must never produce.
 
 `runner.caller` is a Q2 check too and lives in `onboard_checks` because it was
-already built there; this module owns the five above and the nightly sweep,
-which measures the repositories the SDS member record grants app changes
-(`member_scope`). The App credential itself is handled in `dispatch_app`, which is the
-one place the private key is touched.
+already built there; this module owns the five above. They run on demand, from
+`portfolio onboard`. The App credential itself is handled in `dispatch_app`, which is
+the one place the private key is touched.
 """
 
 import json
@@ -62,11 +61,8 @@ from .dispatch_app import (
 from .matrix import PASS, UNKNOWN, VIOLATION
 from .onboard_checks import (
     _gh,
-    _gh_read,
     _result,
-    check_runner_caller,
     declared_pin,
-    repo_slug,
     required_secrets,
 )
 
@@ -809,12 +805,10 @@ def run_factory_checks(slug: str | None, gh=_gh, reach=None) -> list[dict]:
     `not-applicable` path belongs.
 
     `reach` is threaded rather than defaulted inside `check_app_access` so a
-    SWEEP reads the App installation once for every repository instead of once
-    each; a single-repository caller can leave it alone.
+    caller with several repositories can read the App installation once; a
+    single-repository caller can leave it alone.
 
-    Every check measures the repository it is given. Which repositories are
-    measured is the caller's question: `sweep` answers it from the member
-    record, and `portfolio onboard` measures the repository it was named.
+    Every check measures the repository it is given.
 
     With no slug (a working copy with no GitHub origin) there is no repository
     to ask GitHub, App Brain or the App about, so each check is `unknown` and
@@ -842,100 +836,3 @@ def run_factory_checks(slug: str | None, gh=_gh, reach=None) -> list[dict]:
         check_landing_known(slug),
         check_app_access(slug, reach=reach),
     ]
-
-
-def memoizing_gh(gh=_gh):
-    """A `gh` reader that answers each identical argv once per sweep.
-
-    Six repositories asking factory-runner for the same pin and the same
-    reusable workflow is six identical round trips, and `runner.caller` and
-    `factory.secrets` each list the same repository's secrets. Read-only calls
-    within one sweep, so a cached answer is the same answer.
-
-    **Failures are NOT cached, and that is the whole subtlety.** A cached `None`
-    turns one transient GitHub blip into every repository in the sweep reporting
-    `unknown` for the rest of the night -- observed on the first real run, where
-    a single failed read of `RECOMMENDED_CALLER_PIN` unknown-ed `factory.secrets`
-    for every subject. It fails safe rather than open, but it converts a
-    momentary outage into a whole-estate one, and retrying costs a call.
-    """
-    cache: dict[tuple, str] = {}
-
-    def cached(args: list[str]) -> str | None:
-        key = tuple(args)
-        if key in cache:
-            return cache[key]
-        value = gh(args)
-        if value is not None:
-            cache[key] = value
-        return value
-
-    return cached
-
-
-def memoizing_gh_read(gh_read=_gh_read):
-    """`memoizing_gh` for the reader that keeps its diagnostic.
-
-    Same rule and the same reason: identical read-only argv answers once per
-    sweep, and FAILURES ARE NOT CACHED, so one transient blip cannot unknown
-    every remaining repository for the night. It exists separately because the
-    two readers have different shapes -- this one returns (stdout, why) and the
-    `why` is what decides a verdict, so collapsing them would throw away the
-    distinction `runner.caller` was moved to the remote to gain.
-    """
-    cache: dict[tuple, tuple[str, str]] = {}
-
-    def cached(args: list[str]) -> tuple[str | None, str]:
-        key = tuple(args)
-        if key in cache:
-            return cache[key]
-        value, diagnostic = gh_read(args)
-        if value is not None:
-            cache[key] = (value, diagnostic)
-        return value, diagnostic
-
-    return cached
-
-
-def sweep(
-    repos, granted: frozenset[str], gh=None, reach=None, gh_read=None
-) -> dict[str, list[dict]]:
-    """Q2 for every repository the member record grants app changes, keyed by path string.
-
-    **Q2's answer changes without anyone touching the repository** -- a PAT
-    rotation, an expired Actions secret, an App Brain record edited, or
-    factory-runner advancing `RECOMMENDED_CALLER_PIN`. So a check run once at
-    onboarding is worse than none: it certifies a capability that has since
-    lapsed. This is the nightly half of the answer; `portfolio onboard` is the
-    on-demand half.
-
-    `granted` is the lowercased `owner/repo` slugs `member_scope.read_granted`
-    answers. A working copy is measured when its origin names one of them, so
-    nothing it declares about itself can put it in the sweep. A member with no
-    working copy here, or one whose origin is not GitHub, has no row; the work
-    carrier reads a missing row as `unknown`, never as capable. The rest are
-    absent from the result rather than carrying `not-applicable` rows, so the
-    sweep's cost stays proportional to the members (eight, not sixty-one).
-    """
-    gh = gh or memoizing_gh()
-    gh_read = memoizing_gh_read(gh_read) if gh_read else memoizing_gh_read()
-    # One installation read for the whole sweep. The App's reach is an
-    # installation-level fact, so asking per repository is six identical round
-    # trips -- and, under a `selected` installation, six minted tokens.
-    #
-    # An INJECTED reader is memoized too, rather than passed through. Putting the
-    # memo in the default argument alone makes the property belong to the default
-    # rather than to `sweep`: any caller supplying its own reader would silently
-    # get one read per repository, which under a `selected` installation is one
-    # MINTED CREDENTIAL per repository. Found by the test that asserts it.
-    reach = memoizing_reach(reach) if reach is not None else memoizing_reach()
-    results: dict[str, list[dict]] = {}
-    for repo in repos:
-        slug = repo_slug(repo)
-        if slug is None or slug.lower() not in granted:
-            continue
-        results[str(repo)] = [
-            check_runner_caller(repo, slug, gh=gh, gh_read=gh_read),
-            *run_factory_checks(slug, gh=gh, reach=reach),
-        ]
-    return results

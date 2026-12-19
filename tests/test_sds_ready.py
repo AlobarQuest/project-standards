@@ -57,8 +57,7 @@ def _home(portfolio_env):
 
 
 def test_run_all_checks_measures_the_named_repository(repo, portfolio_env, monkeypatch):
-    """A named repository is measured whatever it declares: scope is the nightly sweep's
-    question, answered from the member record, and never this command's."""
+    """A named repository is measured whatever it declares."""
     from portfolio.factory_checks import FACTORY_CHECKS
 
     monkeypatch.setattr(onboard_checks, "registered_profiles", lambda: None)
@@ -198,8 +197,8 @@ def test_decisions_are_keyed_on_the_slug_not_the_folder(repo, portfolio_env, mon
 
 def test_onboard_measures_factory_checks_on_a_repository_declaring_no_profile(repo, monkeypatch):
     """`portfolio onboard` measures the repository it is named. A `delivery_profile` once
-    decided whether these rows were measured; the member record decides the nightly sweep's
-    scope now, and a named repository is in scope by being named. Capability rows never
+    decided whether these rows were measured; now a named repository is in scope by being
+    named. Capability rows never
     touch admission or the remediation queue, so measuring them changes only the report."""
     monkeypatch.setattr(onboard_checks, "check_git_current", lambda repo: _check("git.current"))
     monkeypatch.setattr(

@@ -1,0 +1,28 @@
+path = "tests/test_portfolio_scan_launcher.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "6 test(s) removed: test_fetched_token_reaches_the_scan_and_pings_success, test_fetch_failure_pings_fail_and_still_runs_the_scan_without_the_token, test_empty_value_is_a_fetch_failure, test_missing_narrow_identity_is_a_fetch_failure, test_the_observer_bearer_reaches_the_scan, ..."
+evidence = [
+    "test_fetched_token_reaches_the_scan_and_pings_success\ndef (run):\nproc, pings, seen, log = run()\nassert proc.returncode == 0, proc.stderr\nassert pings == [\"/start\", \"/\"]\nassert seen == PAT\nassert \"pat=…",
+    "test_fetch_failure_pings_fail_and_still_runs_the_scan_without_the_token\ndef (run):\nproc, pings, seen, log = run(FAKE_BWS_PAT_FAILS=\"1\")\nassert proc.returncode == 3\nassert pings == [\"/start\", \"/fail\"]\n…",
+    "test_empty_value_is_a_fetch_failure\ndef (run):\nproc, pings, seen, _ = run(FAKE_BWS_PAT_VALUE=\"\")\nassert proc.returncode == 3\nassert pings == [\"/start\", \"/fail\"]\nassert seen == \"\"",
+    "test_missing_narrow_identity_is_a_fetch_failure\ndef (run):\nproc, pings, seen, log = run(FAKE_NO_NARROW=\"1\")\nassert proc.returncode == 3\nassert pings == [\"/start\", \"/fail\"]\nassert seen == \"\"\nassert \"pa…",
+    "test_the_observer_bearer_reaches_the_scan\ndef (run, tmp_path):\nproc, _, _, _ = run()\nassert proc.returncode == 0, proc.stderr\nassert _observer_seen(tmp_path) == OBSERVER",
+    "test_an_observer_fetch_failure_fails_the_run\ndef (run, tmp_path):\n\"\"\"Without the bearer the scan measures nothing; the run must not ping success.\"\"\"\nproc, pings, seen, log = run(FAKE_BWS_OBSERVER_FAIL…",
+]
+covers = [
+    "6b6d6a5fa1085795",
+    "2ed8366b7947accd",
+    "52c6a35e3267ed04",
+    "a541bb598f5ddb90",
+    "60e245933e50d7ad",
+    "7e1bcb236efb228f",
+]
+reason = "integrations/portfolio-scan.sh no longer fetches FACTORY_PR_TOKEN or the observer bearer, so the 5 tests of those fetches have no subject. The success path is covered by test_a_scan_pings_start_then_success_and_fetches_only_the_healthchecks_key, which also asserts that the Healthchecks key is the only fetch."
+recorded = "2026-12-19T21:24:22+00:00"
+
+[review]
+verdict = "accept"
+by = "Claude Sonnet 5.5, independent reviewer"
+reason = "Launcher diff removes the FACTORY_PR_TOKEN and observer fetches, the credentials.env sourcing, and exit 3, so the 5 removed fetch tests have no subject. The rewritten file keeps the Healthchecks key fetch, ping order (start then success), the scan-failure passthrough with /fail, and the exact-name check; the call-order assertion proves the only BWS fetch is the HC key, and the fake python now records argv so the scan invocation is asserted."
+recorded = "2026-12-19T21:25:09+00:00"

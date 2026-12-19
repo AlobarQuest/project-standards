@@ -21,7 +21,6 @@ chmod'd by `install.sh`. Run them directly, e.g.:
 | `portfolio-scan.sh` | Refresh the rollup (`portfolio.json` + `PORTFOLIO.md`) | Daily 3am (auto) + anytime |
 | `portfolio-triage.sh` | Place captured-but-unplaced inbox items into a repo | When the inbox has items |
 | `portfolio-init.sh` | Onboard a repo — scaffold its `PROJECT.md` | When a new project is created |
-| `portfolio-nudge.sh` | Stop-hook that warns if a session's repo lacks a manifest | Automatic (not run by hand) |
 
 ---
 
@@ -43,13 +42,8 @@ portfolio-scan.sh          # prints e.g. {"projects": 53, "fails": 9, "warns": 7
   FAIL (e.g. `bad_yaml`) = a real manifest problem.
 - Trigger an off-schedule run: `launchctl start com.devon.portfolio-scan`
 - Watch history: `tail -f ~/.portfolio/scan.log`
-- Fetches `FACTORY_PR_TOKEN` from BWS (UUID in `.bws-secrets.toml`, narrow `sds-operator`
-  identity from the Keychain) at the start of every run; a value in
-  `~/.portfolio/credentials.env` or the calling shell is ignored. `APP_BRAIN_READ_KEY` and
-  `DISPATCH_APP_PRIVATE_KEY_B64` still come from `credentials.env`.
 - Reports to the Healthchecks check `portfolio-scan` (resolved by exact name): `/start` before the
-  fetch, success at the end, `/fail` on any non-zero exit. Exit `3` means the scan ran but the
-  token could not be read, so its checks reported `unknown`.
+  scan, success at the end, `/fail` on any non-zero exit.
 
 ## `portfolio-triage.sh` — clear the inbox
 
@@ -104,14 +98,6 @@ portfolio-init.sh --purpose "does X"    # non-interactive (for automation)
   existing purpose.
 - Shows the resulting manifest + a `lint` check. Commit `PROJECT.md` as part of your normal
   flow; the daily scan picks it up regardless.
-
-## `portfolio-nudge.sh` — session Stop hook (automatic)
-
-Registered as a Stop hook in `~/.claude/settings.json`. At the end of a session, if the
-session's git repo has a missing or invalid `PROJECT.md`, it prints a non-blocking nudge.
-Not run by hand.
-
----
 
 ## Maintenance rhythm
 

@@ -64,3 +64,36 @@ def test_scan_attaches_compliance(monkeypatch, make_repo, portfolio_env, standar
     assert "compliance_violations" in result
     digest = (portfolio_env / "PORTFOLIO.md").read_text()
     assert "## Compliance" in digest
+
+
+def test_compliance_failures_are_named_not_just_symbolised(
+    monkeypatch, make_repo, portfolio_env, standards_env
+):
+    """`brain`'s real answer reaching the page a human reads."""
+    monkeypatch.setattr(
+        "portfolio.compliance.checkers.check_project", lambda r: CheckResult("project", PASS)
+    )
+    repo = make_repo(
+        "drifted",
+        files={
+            "PROJECT.md": (
+                "---\nname: drifted\ntier: active\nstatus: active\nversion: 1.0\n"
+                "version_source: none\npurpose: p\nupdated: '2026-08-17'\n"
+                "applicable_standards:\n  project: '0.9'\n---\n\n## Backlog\n"
+            )
+        },
+    )
+    scan(roots=[repo.parent])
+    digest = config.digest_path().read_text()
+    assert "### What failed" in digest
+    assert "drifted / project / project.version-drift: pinned 0.9, current 1.0" in digest
+
+
+def test_an_unknown_compliance_cell_names_its_note(make_repo, portfolio_env):
+    """An unknown cell carries a note rather than details; rendering only
+    details would leave the commonest non-pass cell in the estate as a bare
+    `?`."""
+    repo = make_repo("bare")  # no PROJECT.md at all
+    scan(roots=[repo.parent])
+    digest = config.digest_path().read_text()
+    assert "bare / project — no manifest" in digest

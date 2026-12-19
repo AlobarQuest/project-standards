@@ -1,0 +1,42 @@
+path = "tests/test_feed.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "13 test(s) removed: test_feed_path_is_beside_portfolio_json, test_the_feed_holds_the_measured_members_only_with_full_keys_and_four_ids, test_a_sweep_key_whose_origin_names_no_member_gets_no_row, test_a_check_the_sweep_did_not_record_is_absent, test_two_working_copies_of_one_repository_keep_only_the_statuses_they_agree_on, ..."
+evidence = [
+    "test_feed_path_is_beside_portfolio_json\ndef (portfolio_env):\nassert config.feed_path() == portfolio_env / \"portfolio-feed.json\"\nassert config.feed_path().parent == config.json_path().parent",
+    "test_the_feed_holds_the_measured_members_only_with_full_keys_and_four_ids\ndef (\nmake_repo, portfolio_env\n):\n\"\"\"Two measured members, a member the sweep did not measure, and a non-member.\"\"\"\n_repo(make…",
+    "test_a_sweep_key_whose_origin_names_no_member_gets_no_row\ndef (make_repo, portfolio_env):\n\"\"\"Members only, even if a sweep returned a row for something else.\"\"\"\nmember = _repo(make_repo, \"alpha\", \"htt…",
+    "test_a_check_the_sweep_did_not_record_is_absent\ndef (make_repo, portfolio_env):\nrepo = _repo(make_repo, \"alpha\", \"https://github.com/owner-one/alpha.git\")\nsweep = _sweep({\"alpha\": [_check(\"runner.call…",
+    "test_two_working_copies_of_one_repository_keep_only_the_statuses_they_agree_on\ndef ():\nby_path = {\n\"/a/alpha\": [_check(\"runner.caller\", PASS), _check(\"factory.secrets\", PASS)],\n\"/b/alpha\": [_check(\"ru…",
+    "test_an_unreadable_member_record_gives_no_rows_and_says_why\ndef (make_repo, portfolio_env):\nrepo = _repo(make_repo, \"alpha\", \"https://github.com/owner-one/alpha.git\")\ndef unreadable():\nraise MemberRec…",
+    "test_scanned_at_is_the_injected_instant_in_utc_whole_seconds\ndef (make_repo, portfolio_env):\nrepo = make_repo(\"alpha\")\neastern = timezone(timedelta(hours=-5))\nmoment = datetime(2026, 11, 15, 22, 0, 35…",
+    "test_a_naive_scan_time_is_refused\ndef ():\nwith pytest.raises(ValueError, match=\"timezone-aware\"):\nfeed.format_scanned_at(datetime(2026, 11, 16, 3, 0, 35))",
+    "test_the_same_inputs_write_the_same_bytes\ndef (make_repo, portfolio_env):\n_repo(make_repo, \"beta\", \"https://github.com/owner-two/beta.git\")\nrepo = _repo(make_repo, \"alpha\", \"https://github.com/owner-o…",
+    "test_a_failed_write_raises_and_leaves_the_earlier_feed_whole\ndef (\nmake_repo, portfolio_env, monkeypatch\n):\nrepo = make_repo(\"alpha\")\nconfig.feed_path().write_text(\"earlier feed\\n\")\ndef fail(_src, _ds…",
+    "test_a_failed_first_write_leaves_no_feed\ndef (make_repo, portfolio_env, monkeypatch):\nrepo = make_repo(\"alpha\")\ndef fail(_src, _dst):\nraise OSError(\"disk full\")\nmonkeypatch.setattr(feed.os, \"replace\",…",
+    "test_every_feed_check_is_one_the_sweep_can_emit\ndef (tmp_path):\n\"\"\"A renamed check must fail here rather than vanish from the feed.\"\"\"\nassert set(feed.FEED_CHECKS) - {\"runner.caller\"} <= set(factory_c…",
+    "test_no_test_sees_the_real_portfolio_home\ndef ():\n\"\"\"The conftest floor: even without `portfolio_env`, the feed path is a temporary one.\"\"\"\nassert config.feed_path().parent != Path.home() / \".portfoli…",
+]
+covers = [
+    "d7d979d923de92b8",
+    "77f2abeb9d1a488c",
+    "50e0ce8e20cd40a6",
+    "36d7eec2b800cab6",
+    "366e6fed2cc3e91d",
+    "65f744abeb5b5c25",
+    "4fc10295b97b7e75",
+    "93c747e7ae18452f",
+    "d8677ae2114358c0",
+    "9ef9d5cc85b6a11f",
+    "c5a02e09a3c64dcb",
+    "fc8d840c1bc50be7",
+    "f28e57b1589059b5",
+]
+reason = "This change deletes src/portfolio/feed.py, the module these 13 tests cover. Its one reader, the SDS work carrier, was stopped on 2026-11-30 (sds-hq state/goal.md, step 1)."
+recorded = "2026-12-19T21:24:21+00:00"
+
+[review]
+verdict = "accept"
+by = "Claude Sonnet 5.5, independent reviewer"
+reason = "src/portfolio/feed.py and config.feed_path are deleted; no reference remains in src/ or tests/. scan() no longer writes the feed, so the 13 tests (format, atomic write, determinism, home-isolation guard) have no subject. The conftest keeps the portfolio-home isolation fixture for the remaining outputs."
+recorded = "2026-12-19T21:25:11+00:00"

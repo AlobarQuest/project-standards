@@ -86,25 +86,9 @@ def _no_dispatch_app_key(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def _no_sds_observer_token(monkeypatch):
-    """No test may read the live SDS member record with the operator's bearer.
-
-    `scan` reads the member record when nothing is injected, so an exported
-    observer token would put the orchestrator on the path of every scan test.
-    Scrubbed globally for the same reason as the App key; a test that needs a
-    scope injects `read_scope`.
-    """
-    from portfolio import config
-
-    monkeypatch.delenv(config.SDS_OBSERVER_TOKEN_ENV, raising=False)
-
-
-@pytest.fixture(autouse=True)
 def _portfolio_home_is_never_the_real_one(monkeypatch, tmp_path_factory):
-    """No test may write the operator's ~/.portfolio, above all `portfolio-feed.json`.
+    """No test may write the operator's ~/.portfolio.
 
-    The nightly appends that feed to the factory-events chain, which is
-    append-only, so a fixture feed written there could never be taken back.
     `portfolio_env` points every scan test at its own home; this is the floor
     under a test that forgets to ask for it. A test that exercises the default
     path removes the variable itself.

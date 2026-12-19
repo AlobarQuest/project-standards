@@ -397,7 +397,7 @@ def test_the_reach_is_read_once_for_a_whole_sweep():
 def test_a_failure_is_not_cached():
     """A cached failure turns one transient blip into every repository in the
     sweep reporting `unknown` for the rest of the night — the defect
-    `memoizing_gh` already carries a note about."""
+    `memoizing_reach` carries a note about."""
     calls = []
     reach = memoizing_reach(
         read=lambda: calls.append(1) or AppUnreadable("factory.app-x", "m", "f")

@@ -87,7 +87,7 @@ GUIDANCE: dict[str, Guidance] = {
         owner="repository",
         why=(
             "`PROJECT.md` is the repository's portfolio manifest. The conformance kit, the "
-            "nightly sweep and the factory read the repository's identity, standards pins and "
+            "nightly scan and the factory read the repository's identity, standards pins and "
             "delivery profile from its frontmatter."
         ),
         done="`portfolio lint <repo>` reports no FAIL finding for `PROJECT.md`.",

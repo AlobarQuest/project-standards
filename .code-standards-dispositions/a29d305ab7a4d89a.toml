@@ -1,0 +1,34 @@
+path = "tests/test_factory_checks.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "9 test(s) removed: test_sweep_measures_only_the_granted_members, test_sweep_matches_the_granted_slug_whatever_its_case, test_sweep_never_measures_a_working_copy_with_no_origin, test_a_sweep_reads_the_app_installation_once_for_every_repository, test_memoizing_gh_answers_identical_argv_once, ..."
+evidence = [
+    "test_sweep_measures_only_the_granted_members\ndef (make_repo, credentials):\ngranted, other = _repo(make_repo, \"a\", origin=True), _repo(make_repo, \"b\", origin=True)\nresult = sweep([granted, other], froz…",
+    "test_sweep_matches_the_granted_slug_whatever_its_case\ndef (make_repo, credentials):\n\"\"\"The record names `AlobarQuest/a`; GitHub slugs are case-insensitive.\"\"\"\nrepo = _repo(make_repo, \"a\", origin=True)…",
+    "test_sweep_never_measures_a_working_copy_with_no_origin\ndef (make_repo, credentials):\n\"\"\"Without an origin the working copy names no repository, so no grant can be its.\"\"\"\nrepo = _repo(make_repo, \"a\")…",
+    "test_a_sweep_reads_the_app_installation_once_for_every_repository\ndef (\nmake_repo, credentials, monkeypatch\n):\n\"\"\"One installation read for the whole sweep, not one per repository.\nThe App's reach is …",
+    "test_memoizing_gh_answers_identical_argv_once\ndef ():\ncalls = []\ndef gh(args):\ncalls.append(list(args))\nreturn \"value\"\ncached = memoizing_gh(gh)\nassert cached([\"api\", \"x\"]) == \"value\"\nassert cached([\"…",
+    "test_memoizing_gh_does_not_cache_a_failure\ndef ():\n\"\"\"A cached None turns one transient GitHub blip into every repository in\nthe sweep reporting `unknown` for the rest of the night. Observed on the\nfi…",
+    "test_memoizing_gh_read_answers_identical_argv_once\ndef ():\ncalls = []\ndef gh_read(args):\ncalls.append(list(args))\nreturn \"value\", \"\"\ncached = memoizing_gh_read(gh_read)\nassert cached([\"api\", \"x\"]) == …",
+    "test_memoizing_gh_read_does_not_cache_a_failure\ndef ():\n\"\"\"Same rule as `memoizing_gh`, and it matters more here: this reader's\ndiagnostic is what decides a verdict, so a cached failure would not mere…",
+    "test_a_sweep_reaches_the_remote_through_the_reader_it_was_given\ndef (make_repo, monkeypatch):\n\"\"\"`runner.caller` reads the repository's own files off GitHub since\n2026-09-12, so `sweep` has to thread …",
+]
+covers = [
+    "2b94d795ecfe70ef",
+    "11e07a19506967a2",
+    "d423af1965d22573",
+    "24edb0bd1fbde4ca",
+    "ff70a71b5f2d0183",
+    "f1f24b1142c38836",
+    "f5b0033e1fb566b4",
+    "6a052b44f42dd46c",
+    "fe20b2cff621135f",
+]
+reason = "src/portfolio/factory_checks.py no longer defines sweep, memoizing_gh, or memoizing_gh_read, the only functions these 9 tests exercise. Their only caller was src/portfolio/scan.py. The checks themselves stay, and their tests in this file stay."
+recorded = "2026-12-19T21:24:19+00:00"
+
+[review]
+verdict = "accept"
+by = "Claude Sonnet 5.5, independent reviewer"
+reason = "sweep, memoizing_gh and memoizing_gh_read are deleted from factory_checks.py and nothing references them. The individual checks and run_factory_checks stay, and the diff to test_factory_checks.py removes only the 9 sweep/memoize tests and their imports. memoizing_reach stays in dispatch_app and keeps its own tests there."
+recorded = "2026-12-19T21:25:11+00:00"

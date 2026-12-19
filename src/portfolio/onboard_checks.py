@@ -467,7 +467,7 @@ def _remote_contents(slug: str, path: str, gh_read) -> tuple[str | None, str | N
     except (ValueError, KeyError, TypeError, UnicodeDecodeError) as error:
         # TypeError is the one that is not obvious: the contents endpoint answers
         # with a LIST for a directory, so a path that is one subscripts a list
-        # with a string. A crash here would take the whole nightly sweep with it,
+        # with a string. A crash here would take the whole run with it,
         # where a diagnostic only unknowns one repository.
         return None, f"{path} did not decode as text on {slug}: {error}"
 
@@ -647,10 +647,6 @@ def check_runner_caller(repo: Path, slug: str, gh=_gh, gh_read=_gh_read) -> dict
     working copy; this one is not. `work_carrier/declaration.py` reached the
     same conclusion about the same file a day earlier, for the same reason; the
     kit was simply not brought along.
-
-    The row's existence no longer depends on the working copy either: `sweep`
-    decides WHICH repositories to measure from the SDS member record
-    (`member_scope`), not from a `PROJECT.md` a stale checkout might be missing.
 
     **This is the one place Q2 reads Q1.** A caller workflow is the only thing
     that makes a repository dispatchable, so applied uniformly the check
