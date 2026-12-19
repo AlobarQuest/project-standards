@@ -1,0 +1,32 @@
+path = "tests/test_factory_reporting.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "8 test(s) removed: test_scan_attaches_factory_results_and_names_them_in_the_digest, test_one_finding_shared_by_many_repos_is_rendered_once, test_a_passing_capability_check_contributes_no_finding_line, test_not_applicable_is_an_answer_and_never_a_finding, test_unknown_is_counted_as_a_finding, ..."
+evidence = [
+    "test_scan_attaches_factory_results_and_names_them_in_the_digest\ndef (make_repo, portfolio_env):\nrepo = make_repo(\"declared\", files={\"PROJECT.md\": FRONT.format(name=\"declared\", extra=\"\")})\nsummary = sc…",
+    "test_one_finding_shared_by_many_repos_is_rendered_once\ndef (make_repo, portfolio_env):\n\"\"\"`factory.pat_scope` is `unknown` for every repository forever, so\nungrouped it prints the same paragraph once …",
+    "test_a_passing_capability_check_contributes_no_finding_line\ndef (make_repo, portfolio_env):\nrepo = make_repo(\"declared\", files={\"PROJECT.md\": FRONT.format(name=\"declared\", extra=\"\")})\nscan(\nroots=[rep…",
+    "test_not_applicable_is_an_answer_and_never_a_finding\ndef (make_repo, portfolio_env):\n\"\"\"ADR-0015 again, one layer out: a declared non-target and an out-of-scope\nrepository are decisions. Counting them…",
+    "test_unknown_is_counted_as_a_finding\ndef (make_repo, portfolio_env):\n\"\"\"An unmeasured capability is not a demonstrated one. The nightly run\nexists because Q2 lapses without the repository changing, so…",
+    "test_repos_outside_q2_scope_do_not_appear_in_the_factory_section\ndef (make_repo, portfolio_env):\nrepo = make_repo(\"plain\", files={\"PROJECT.md\": FRONT.format(name=\"plain\", extra=\"\")})\nscan(roots=[repo.…",
+    "test_compliance_failures_are_named_not_just_symbolised\ndef (\nmonkeypatch, make_repo, portfolio_env, standards_env\n):\n\"\"\"`brain`'s real answer reaching the page a human reads.\"\"\"\nmonkeypatch.setattr(\n\"…",
+    "test_an_unknown_compliance_cell_names_its_note\ndef (make_repo, portfolio_env):\n\"\"\"An unknown cell carries a note rather than details; rendering only\ndetails would leave the commonest non-pass cell in …",
+]
+covers = [
+    "1c14485f08c33809",
+    "1994c82d34638e0b",
+    "2e2d63922a80272b",
+    "1485b129edb182c3",
+    "94b24beba0f07b0b",
+    "0c483f7437021cf5",
+    "4f3fca4c873c5da0",
+    "6c3c6ba2e6b6292c",
+]
+reason = "src/portfolio/aggregate.py no longer defines render_factory and scan() no longer takes factory_sweep, so the 6 factory-section tests have no subject. The 2 compliance tests moved to tests/test_scan.py, with only the removed scan() arguments dropped."
+recorded = "2026-12-19T21:24:20+00:00"
+
+[review]
+verdict = "accept"
+by = "Claude Sonnet 5.5, independent reviewer"
+reason = "aggregate.py drops render_factory and ProjectRecord.factory, and scan() drops factory_sweep. The 6 factory-section tests have no subject. The 2 compliance tests are in tests/test_scan.py with identical assertions; only the removed scan() kwargs differ (compared against origin/main)."
+recorded = "2026-12-19T21:25:10+00:00"

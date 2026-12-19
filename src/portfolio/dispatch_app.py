@@ -403,9 +403,8 @@ def memoizing_reach(read=read_reach):
 
     The App's reach is an installation-level fact, so six repositories asking
     for it is six identical round trips and, under a `selected` installation,
-    six minted tokens. **Failures are NOT cached**, for the reason
-    `memoizing_gh` gives: a cached failure turns one transient blip into every
-    repository in the sweep reporting `unknown` for the rest of the night.
+    six minted tokens. **Failures are NOT cached**: a cached failure turns one
+    transient blip into every later repository in the run reporting `unknown`.
     """
     cache: list[AppReach] = []
 

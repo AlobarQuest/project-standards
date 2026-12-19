@@ -1,0 +1,46 @@
+path = "tests/test_member_scope.py"
+pattern = "RH-1"
+kind = "test-removed"
+detail = "15 test(s) removed: test_the_live_record_measures_the_granted_and_the_remediating, test_a_retired_member_is_not_measured, test_a_withdrawn_grant_is_not_measured, test_a_remediating_grant_is_measured_and_a_not_assessed_one_is_not, test_a_record_that_grants_app_changes_to_nobody_is_unreadable, ..."
+evidence = [
+    "test_the_live_record_measures_the_granted_and_the_remediating\ndef ():\nassert granted(LIVE) == MEASURED_ON_2026_10_28",
+    "test_a_retired_member_is_not_measured\ndef ():\nbody = _record(**{\"AlobarQuest/brain\": {\"state\": \"retired\"}})\nassert \"alobarquest/brain\" not in granted(body)",
+    "test_a_withdrawn_grant_is_not_measured\ndef ():\nbody = _record()\nbrain = next(m for m in body[\"members\"] if m[\"repository\"] == \"AlobarQuest/brain\")\nbrain[\"grants\"][\"app_changes\"][\"state\"] = \"withdrawn\"…",
+    "test_a_remediating_grant_is_measured_and_a_not_assessed_one_is_not\ndef ():\nbody = _record()\nstates = {m[\"repository\"]: m[\"grants\"][\"app_changes\"][\"state\"] for m in body[\"members\"]}\nassert states[\"Alob…",
+    "test_a_record_that_grants_app_changes_to_nobody_is_unreadable\ndef ():\n\"\"\"An empty sweep must say so: it is never a quiet night with nothing to report.\"\"\"\nbody = _record()\nfor member in body[\"members\"]…",
+    "test_a_body_that_is_not_the_member_record_is_unreadable\ndef (body):\nwith pytest.raises(MemberRecordUnreadable, match=\"not the member record\"):\ngranted(body)",
+    "test_no_token_is_unreadable_and_nothing_is_fetched\ndef ():\ndef fetch(_url, _token):\npytest.fail(\"no token, so nothing may be fetched\")\nwith pytest.raises(MemberRecordUnreadable, match=config.SDS_OBSER…",
+    "test_the_record_is_read_from_the_configured_orchestrator\ndef (monkeypatch):\nmonkeypatch.setenv(config.SDS_OBSERVER_TOKEN_ENV, \"observer-test-value\")\nmonkeypatch.setenv(\"SDS_URL\", \"https://sds.example/…",
+    "test_the_bearer_is_never_sent_over_plain_http\ndef (monkeypatch):\nmonkeypatch.setenv(config.SDS_OBSERVER_TOKEN_ENV, \"observer-test-value\")\nmonkeypatch.setenv(\"SDS_URL\", \"http://sds.example\")\ndef fetch(…",
+    "test_a_truncated_answer_is_unreadable_not_a_crash\ndef (monkeypatch):\ndef truncated(request, timeout):\nraise http.client.IncompleteRead(b\"{\")\nmonkeypatch.setattr(member_scope.urllib.request, \"urlopen\",…",
+    "test_a_refusal_names_the_status\ndef (monkeypatch):\ndef refuse(request, timeout):\nraise urllib.error.HTTPError(request.full_url, 401, \"Unauthorized\", Message(), io.BytesIO())\nmonkeypatch.setattr(member…",
+    "test_the_request_names_the_observer_key_and_a_real_user_agent\ndef (monkeypatch):\nsent = {}\nclass Response(io.BytesIO):\ndef __enter__(self):\nreturn self\ndef __exit__(self, *_exc):\nreturn False\ndef urlo…",
+    "test_an_unreadable_record_measures_nothing_and_says_why\ndef (make_repo, portfolio_env):\n\"\"\"The discriminating case: a failed read must not look like a clean night.\"\"\"\nrepo = make_repo(\"a\")\ndef sweep(_…",
+    "test_a_readable_record_reaches_the_sweep\ndef (make_repo, portfolio_env):\nrepo = make_repo(\"a\")\nseen = []\ndef sweep(_repos, scope):\nseen.append(scope)\nreturn {}\nsummary = scan(\nroots=[repo.parent], fac…",
+    "test_the_scan_command_exits_3_when_the_record_is_unreadable\ndef (make_repo, portfolio_env, capsys):\n\"\"\"No observer token in the test environment (conftest scrubs it), so the real reader\nrefuses before…",
+]
+covers = [
+    "fd3650f88184d919",
+    "82efeca353103c78",
+    "2e31ea16e7f86b98",
+    "4b98e5521495bdcc",
+    "4326a0de37b0d3e7",
+    "e32749edaac0e4a2",
+    "e9b13fe37543d3b0",
+    "3c6d15e386d9a141",
+    "4dc829cae5cb9870",
+    "1e13d8c810b3d3a8",
+    "9c5ba29e5308c4f9",
+    "4d3941724da5fbe4",
+    "e497edbefbe525d8",
+    "dd1e86991f81b97c",
+    "86be5ef03b80c114",
+]
+reason = "This change deletes src/portfolio/member_scope.py, the module these 15 tests cover, and nothing else imports it."
+recorded = "2026-12-19T21:24:21+00:00"
+
+[review]
+verdict = "accept"
+by = "Claude Sonnet 5.5, independent reviewer"
+reason = "Diff deletes src/portfolio/member_scope.py; grep of src/ and tests/ finds no remaining reference to member_scope, read_granted or SDS_OBSERVER. scan() no longer reads a scope, the exit-3 path is gone from cli.py, and the scan-level tests among the 15 (unreadable record, exit 3) test removed behavior. Full suite passes (744)."
+recorded = "2026-12-19T21:25:09+00:00"

@@ -11,8 +11,8 @@
 # Version-probing rather than a hardcoded path: a homebrew prefix is one machine's answer, and
 # `requires-python` is the package's own. The one absolute candidate is this repository's own
 # venv, which has the package's dependencies whatever PATH says. The probe imports PyYAML as well
-# as checking the version: an interpreter of the right version without it dies at import, and the
-# Stop-hook nudge would fail silently. Failing loudly rather than falling back: a scan that runs
+# as checking the version: an interpreter of the right version without it dies at import.
+# Failing loudly rather than falling back: a scan that runs
 # under the wrong interpreter is a scan that reports nothing while looking scheduled, which is the
 # failure mode this whole file is about.
 portfolio_python() {
