@@ -1,4 +1,0 @@
-# Whether the SDS factory may be dispatched work in this repository.
-# Absence of this file means NO -- participation is declared, never assumed.
-factory_target = true
-factory_target_reason = "a dispatch target; Devon decided 2026-10-26 that project-standards gets the SDS app-changes service (orchestrator ADR-0015 amendment 4, reversing the 2026-08-17 reinstatement for this repository)"

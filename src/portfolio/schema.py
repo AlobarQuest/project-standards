@@ -40,22 +40,6 @@ def validate_frontmatter(fm: dict) -> list[Finding]:  # noqa: C901
             Finding("FAIL", "bad_type", f"foundation must be a bool, got {fm['foundation']!r}")
         )
 
-    # ADR-0015's declaration used to live here and now lives in
-    # `factory-target.toml` (2026-09-11). Nothing reads these keys any more, so
-    # one left behind is decoration that reads like configuration -- the next
-    # person edits it and nothing happens. WARN rather than FAIL deliberately:
-    # `project.manifest` is an ADMISSION check and takes its status from FAILs,
-    # so a FAIL here would fail admission for any checkout that has not pulled.
-    moved = [k for k in ("factory_target", "factory_target_reason") if k in fm]
-    if moved:
-        findings.append(
-            Finding(
-                "WARN",
-                "factory_target_moved",
-                f"{', '.join(moved)} moved to factory-target.toml and is no longer read here",
-            )
-        )
-
     from .contract import parse_contract  # local import: contract imports KNOWN_STANDARDS
 
     contract = parse_contract(fm)
