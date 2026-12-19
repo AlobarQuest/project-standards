@@ -7,7 +7,7 @@ from pathlib import Path
 from . import config
 from .detect import is_git
 from .manifest import parse_backlog, read_manifest
-from .matrix import ACCEPTED, COLUMNS, NA, PASS, SYMBOLS, UNKNOWN, VIOLATION
+from .matrix import ACCEPTED, COLUMNS, SYMBOLS, UNKNOWN, VIOLATION
 from .validator import lint
 
 
@@ -27,8 +27,6 @@ class ProjectRecord:
     stale: bool
     findings: list[dict]
     compliance: dict = field(default_factory=dict)  # column -> {status, details, note}
-    # Q2 capability results for repos in scope; empty for every other repo.
-    factory: list[dict] = field(default_factory=list)
 
 
 def _head_date(repo: Path) -> str | None:
@@ -108,20 +106,17 @@ def build_records(roots, today: date | None = None) -> list[ProjectRecord]:
     return records
 
 
-def to_json(records, untriaged_count: int, member_record_unreadable: str | None = None) -> str:
+def to_json(records, untriaged_count: int) -> str:
     return json.dumps(
         {
             "untriaged_count": untriaged_count,
-            "member_record_unreadable": member_record_unreadable,
             "projects": [asdict(r) for r in records],
         },
         indent=2,
     )
 
 
-def render_digest(
-    records, untriaged_count: int, member_record_unreadable: str | None = None
-) -> str:
+def render_digest(records, untriaged_count: int) -> str:
     lines = [
         "# Portfolio",
         "",
@@ -143,12 +138,7 @@ def render_digest(
             lines.append(f"### {r.name}")
             lines += [f"- {('(' + i.priority + ') ') if i.priority else ''}{i.text}" for i in items]
             lines.append("")
-    return (
-        "\n".join(lines)
-        + "\n"
-        + render_compliance(records)
-        + render_factory(records, member_record_unreadable)
-    )
+    return "\n".join(lines) + "\n" + render_compliance(records)
 
 
 def _finding_lines(records) -> list[str]:
@@ -204,79 +194,3 @@ def render_compliance(records) -> str:
             f"- {name} / {col} / {d['id']} — {d['exception_reason']}" for name, col, d in accepted
         ]
     return "\n".join(lines) + "\n"
-
-
-def render_factory(records, member_record_unreadable: str | None = None) -> str:
-    """Q2 — can the factory work in each SDS member the record grants app changes?
-
-    Repositories outside that scope are absent rather than rendered as a row of
-    dashes: the section answers a question about the repositories that are
-    factory targets, and padding it with the other fifty-five would bury them.
-
-    A run that could not read the member record measured nothing, and the
-    section says so with the reason rather than vanishing: an empty section
-    would read like a night with nothing to report.
-
-    Every non-passing result names its check id and its detail message. Five
-    more status symbols nobody can act on would be five more of the defect this
-    section exists to correct.
-    """
-    if member_record_unreadable:
-        return (
-            "\n## Factory capability (Q2)\n\n"
-            f"Not measured: the SDS member record could not be read ({member_record_unreadable}).\n"
-        )
-    scoped = [r for r in sorted(records, key=lambda x: x.name) if r.factory]
-    if not scoped:
-        return ""
-    check_ids = [c["id"] for c in scoped[0].factory]
-    lines = [
-        "",
-        "## Factory capability (Q2)",
-        "",
-        "Whether the factory CAN work in each member granted app changes.",
-        "Green means the repository does not fail in a way this estate has already",
-        "failed — it is not proof that a dispatch would work.",
-        "",
-        "| name | " + " | ".join(check_ids) + " |",
-        "|" + "---|" * (len(check_ids) + 1),
-    ]
-    for record in scoped:
-        by_id = {c["id"]: c for c in record.factory}
-        cells = [
-            SYMBOLS[by_id[cid]["status"]] if cid in by_id else SYMBOLS[NA] for cid in check_ids
-        ]
-        lines.append("| " + record.name + " | " + " | ".join(cells) + " |")
-    findings = _factory_finding_lines(scoped)
-    if findings:
-        lines += ["", "### What failed", ""] + findings
-    return "\n".join(lines) + "\n"
-
-
-def _factory_finding_lines(scoped) -> list[str]:
-    """Findings grouped by (check, message), listing the repositories affected.
-
-    One line per repository per finding is the right shape for a defect a
-    repository has and the wrong shape for a fact about the estate.
-    `factory.pat_scope` is `unknown` for EVERY repository forever -- a
-    fine-grained PAT's permission set is not observable -- so ungrouped it
-    prints the same paragraph six times a night, which is the noise version of
-    the bare-symbol problem this section exists to correct. Grouping keeps the
-    check id and its message, which is what makes a finding actionable, and
-    collapses the repetition that makes it unread.
-    """
-    grouped: dict[tuple[str, str, str], list[str]] = {}
-    for record in scoped:
-        for check in record.factory:
-            if check["status"] in (PASS, NA):
-                continue
-            for detail in check["details"]:
-                key = (check["id"], detail["message"], check["fix"] or "")
-                grouped.setdefault(key, []).append(record.name)
-    lines = []
-    for (check_id, message, fix), names in grouped.items():
-        lines.append(f"- {check_id} — {', '.join(names)}")
-        lines.append(f"  - {message}")
-        if fix:
-            lines.append(f"  - next: {fix}")
-    return lines

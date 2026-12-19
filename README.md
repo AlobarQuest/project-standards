@@ -94,7 +94,7 @@ end of an item links it to an implementation plan (portfolio-wide convention).
 ## How it's enforced
 
 Enforcement is **visibility-based, not blocking** — the system surfaces drift as a worklist
-rather than stopping you from working. Four mechanisms:
+rather than stopping you from working. Three mechanisms:
 
 1. **`lint` (per-repo validator)** — checks one repo's `PROJECT.md`. Findings:
 
@@ -109,14 +109,11 @@ rather than stopping you from working. Four mechanisms:
    | `aged_item` | WARN | a backlog item older than 180 days |
    | `stale_manifest` | WARN | manifest `updated` lags repo HEAD by >30 days (surfaced by scan) |
 
-2. **Session Stop-hook (`portfolio-nudge.sh`)** — at the end of any Claude Code session, if
-   the session's repo has a missing/invalid `PROJECT.md`, it prints a non-blocking nudge.
-
-3. **Daily scan (LaunchAgent, 03:00)** — regenerates the rollup and surfaces the FAIL/WARN
+2. **Daily scan (LaunchAgent, 03:00)** — regenerates the rollup and surfaces the FAIL/WARN
    counts across the whole portfolio. New repos appear as `missing_manifest` FAILs — that's
    the signal to onboard them.
 
-4. **Agent convention (`CLAUDE.md`)** — `~/Projects/CLAUDE.md` and `~/Developer/CLAUDE.md`
+3. **Agent convention (`CLAUDE.md`)** — `~/Projects/CLAUDE.md` and `~/Developer/CLAUDE.md`
    tell any agent working in a repo that pending work lives in `PROJECT.md` under `## Backlog`,
    so it's read at session start and new items are captured via the toolkit, not hand-edited.
 
@@ -135,7 +132,6 @@ wrappers in [`integrations/`](integrations/). Full usage: **[`integrations/READM
 | `portfolio-init.sh` | Onboard a repo — scaffold its `PROJECT.md` (idempotent, no clobber) |
 | `portfolio-scan.sh` | Refresh the rollup (`portfolio.json` + `PORTFOLIO.md`); runs daily 03:00 |
 | `portfolio-triage.sh` | Walk the inbox and assign captured items into a repo's backlog |
-| `portfolio-nudge.sh` | Session Stop-hook (automatic) — warns on a missing/invalid manifest |
 | `backlog` skill | Lets agents capture items mid-session via `portfolio add` ([`integrations/backlog.skill.md`](integrations/backlog.skill.md)) |
 
 Underlying CLI subcommands: `init`, `lint`, `add`, `triage`, `scan`, `query`.
@@ -178,7 +174,7 @@ Exit codes: `0` ready, `1` not ready, `2` the command could not run (not a direc
 
 Credentials: the checks that probe GitHub tokens and App Brain read them from the environment
 (`FACTORY_PR_TOKEN`, `APP_BRAIN_READ_KEY`, `DISPATCH_APP_PRIVATE_KEY_B64`). For a manual run,
-load the file the nightly sweep uses before running: `set -a; . ~/.portfolio/credentials.env;
+load the credentials file before running: `set -a; . ~/.portfolio/credentials.env;
 set +a`. Without them those checks are reported as environment problems, never as passes.
 
 Output files, under `~/.portfolio/onboarding/<owner>__<repo>/` (the GitHub slug with `/`
@@ -375,7 +371,6 @@ fails the exit code; blocking on violations stays `portfolio foundation`'s job.
 | Scan log | `~/.portfolio/scan.log` |
 | Daily scan schedule | `~/Library/LaunchAgents/com.devon.portfolio-scan.plist` (03:00) |
 | Backlog skill (installed) | `~/.claude/skills/backlog/SKILL.md` |
-| Nudge hook (installed) | `~/.claude/hooks/portfolio-nudge.sh` + registered in `~/.claude/settings.json` |
 
 ---
 
@@ -406,10 +401,9 @@ The standard is per-repo (`PROJECT.md`), but the *tooling* installs once per mac
 
 ```bash
 bash ~/Projects/project-standards/integrations/install.sh
-# then register portfolio-nudge.sh as a Stop hook in ~/.claude/settings.json
 ```
 
-This installs the `backlog` skill, the nudge hook, and the daily-scan LaunchAgent. It is
+This installs the `backlog` skill and the daily-scan LaunchAgent. It is
 **not** a per-repo step — onboarding individual repos is `portfolio-init.sh`.
 
 ---
