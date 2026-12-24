@@ -15,4 +15,5 @@ Rules:
 - If the user named a different project, pass `--repo "$HOME/Projects/<name>"`.
 - Capture verbatim intent; one `add` per distinct item; do not editorialize.
 - Report where each landed: `[triaged]` = written to PROJECT.md, `[untriaged]` = held in inbox for `portfolio triage`.
+- `not captured` (exit code 1) = the repo tracks its work on a board. Nothing was saved. File an issue there with the commands that the message points to, and report the issue's URL.
 - Never hand-edit PROJECT.md for backlog items — always go through `portfolio add`.

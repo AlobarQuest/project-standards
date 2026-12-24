@@ -48,6 +48,8 @@ siblings.
 - **Inbox-first capture:** new backlog items are captured to a central inbox first, then
   written through to the right repo's `PROJECT.md` when the target is unambiguous. Items
   that can't auto-place wait in the inbox for triage.
+- **Repositories on a board:** `boards.toml` lists the repositories whose work is tracked as
+  GitHub issues. `add` and `triage` refuse to write a backlog item for them, and name the board.
 - **Derived views are regenerated, never committed:** the rollup (`portfolio.json` +
   `PORTFOLIO.md`) and the inbox live under `~/.portfolio/` and are rebuilt by each scan.
 
@@ -362,6 +364,7 @@ session hook. The package lives in `src/portfolio/`:
 | `validator.py` | `lint(repo)` — the shared core |
 | `init.py` | idempotent scaffold/repair |
 | `inbox.py` / `add.py` / `triage.py` | inbox-first capture + triage |
+| `boards.py` | refuses captures for repositories listed in `boards.toml` |
 | `aggregate.py` / `scan.py` / `query.py` | records, rollup, filtering |
 | `cli.py` | argparse dispatch |
 
