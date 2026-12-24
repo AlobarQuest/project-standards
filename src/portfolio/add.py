@@ -3,6 +3,7 @@ from datetime import date
 from pathlib import Path
 
 from . import config
+from .boards import refuse_if_on_board
 from .detect import is_git
 from .inbox import InboxItem, append_inbox, new_id
 from .init import init_repo
@@ -86,6 +87,8 @@ def add_item(
     if repo is None and not explicit:
         repo, confidence = infer_repo(cwd, roots)
 
+    if repo is not None:
+        refuse_if_on_board(repo)  # before the inbox, or triage would file it later
     can_write = repo is not None and write_block(repo) is None
     item = InboxItem(
         id=new_id(text, now_iso),

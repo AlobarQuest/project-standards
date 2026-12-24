@@ -1,0 +1,35 @@
+# Repositories whose work is tracked as issues on a GitHub board, not in PROJECT.md.
+#
+# `portfolio add` and `portfolio triage` refuse to write a backlog item for these, and
+# name the board. When a repository moves to a board, add one entry here.
+#
+# Entry shape (all fields required):
+#   [[repo]]
+#   name = "the checkout's directory name"
+#   issues = "the owner/name of the repository that holds the issues"
+#   board = "the board's URL"
+#   filing = "where the commands to file an issue are"
+
+[[repo]]
+name = "infraops-mcp-server"
+issues = "alobar-localops/infraops-work"
+board = "https://github.com/orgs/alobar-localops/projects/3"
+filing = "~/Projects/infraops-mcp-server/CLAUDE.md, 'Who changes this repository'"
+
+[[repo]]
+name = "infraops-agent"
+issues = "alobar-localops/infraops-work"
+board = "https://github.com/orgs/alobar-localops/projects/3"
+filing = "~/Projects/infraops-mcp-server/CLAUDE.md, 'Who changes this repository'"
+
+[[repo]]
+name = "localops"
+issues = "alobar-localops/localops-work"
+board = "https://github.com/orgs/alobar-localops/projects/1"
+filing = "~/Projects/CLAUDE.md, 'Backlog Convention'"
+
+[[repo]]
+name = "localops-agent"
+issues = "alobar-localops/localops-work"
+board = "https://github.com/orgs/alobar-localops/projects/1"
+filing = "~/Projects/CLAUDE.md, 'Backlog Convention'"

@@ -5,6 +5,7 @@ from datetime import date
 from pathlib import Path
 
 from .add import home_repo, write_block
+from .boards import TrackedOnBoard, refuse_if_on_board
 from .inbox import InboxItem, mark_triaged, read_inbox
 from .init import init_repo
 from .manifest import append_backlog_item
@@ -28,6 +29,7 @@ def assign(item_id: str, repo: Path, today: date | None = None) -> None:
     if item is None:
         raise KeyError(item_id)
     repo = home_repo(repo)
+    refuse_if_on_board(repo)
     init_repo(repo, today=today)
     append_backlog_item(repo, item.text, item.priority, today.isoformat())
     mark_triaged(item_id)
@@ -87,7 +89,11 @@ def file_inferred(apply: bool, today: date | None = None) -> FileResult:
             result.skipped.append((item, "repo not found"))
             continue
         if repo not in blocks:
-            blocks[repo] = write_block(repo)
+            try:
+                refuse_if_on_board(repo)
+                blocks[repo] = write_block(repo)
+            except TrackedOnBoard as exc:
+                blocks[repo] = str(exc)
         if reason := blocks[repo]:
             result.skipped.append((item, reason))
             continue

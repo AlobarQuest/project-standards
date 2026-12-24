@@ -5,6 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 from .add import add_item
+from .boards import TrackedOnBoard
 from .exceptions import ExceptionsError
 from .foundation import FoundationError, run_foundation
 from .inbox import read_inbox
@@ -56,13 +57,17 @@ def main(argv=None) -> int:  # noqa: C901
             print(f"{f.severity} {f.code}: {f.message}")
         return 1 if any(f.severity == "FAIL" for f in findings) else 0
     if args.cmd == "add":
-        item = add_item(
-            " ".join(args.text),
-            repo=Path(args.repo) if args.repo else None,
-            priority=args.priority,
-            cwd=Path.cwd(),
-            now_iso=datetime.now().isoformat(timespec="microseconds"),
-        )
+        try:
+            item = add_item(
+                " ".join(args.text),
+                repo=Path(args.repo) if args.repo else None,
+                priority=args.priority,
+                cwd=Path.cwd(),
+                now_iso=datetime.now().isoformat(timespec="microseconds"),
+            )
+        except TrackedOnBoard as exc:
+            print(f"not captured: {exc}")
+            return 1
         print(f"captured [{item.status}] {item.id}: {item.text}")
         return 0
     if args.cmd == "triage":
@@ -77,7 +82,11 @@ def main(argv=None) -> int:  # noqa: C901
             if not args.repo:
                 print("error: --assign requires --repo")
                 return 2  # [debate-fix]
-            assign(args.assign, Path(args.repo))
+            try:
+                assign(args.assign, Path(args.repo))
+            except TrackedOnBoard as exc:
+                print(f"not assigned: {exc}")
+                return 1
             print(f"assigned {args.assign}")
             return 0
         if args.show:

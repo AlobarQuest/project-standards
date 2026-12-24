@@ -60,6 +60,11 @@ def retired_hosts_path() -> Path:
     )
 
 
+def boards_path() -> Path:
+    override = os.environ.get("PORTFOLIO_BOARDS")
+    return Path(override) if override else Path(__file__).resolve().parents[2] / "boards.toml"
+
+
 def foundation_json_path() -> Path:
     return portfolio_home() / "foundation.json"
 
