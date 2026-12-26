@@ -1,0 +1,18 @@
+path = ".github/workflows/quality.yml"
+pattern = "RH-15"
+kind = "check-removed"
+detail = "check removed: if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')"
+evidence = [
+    "if: github.event_name == 'pull_request' || (github.event_name == 'push' && github.ref == 'refs/heads/main')",
+]
+covers = [
+    "3aced30c6b0fb519",
+]
+reason = "The old condition also let the job run on the schedule trigger in this file. A schedule event has no github.event.before, so BASE is empty and the scan stops with '--head needs --base' before it scans anything (run 51936768650, 2026-12-26). So nothing that ever worked is removed. The job still runs on every pull request and on every push to main, which are the events that carry a change."
+recorded = "2026-12-26T19:48:54+00:00"
+
+[review]
+verdict = "accept"
+by = "independent-reviewer (fresh-context Opus agent)"
+reason = "Checked the triggers (push, pull_request, schedule only), the vendored CLI and the run history. Only schedule loses the job. All 14 scheduled runs since the job was added (2026-12-13 to 2026-12-26) failed it with '--head needs --base' and scanned nothing. Pull requests and pushes to main still match. A landing by the CI token fires no push event, so its only scan is the one on its pull request; that was already true, because the nightly scan never ran. The nightly make check job is untouched."
+recorded = "2026-12-26T19:50:04+00:00"
