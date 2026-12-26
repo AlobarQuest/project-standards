@@ -1,4 +1,3 @@
 # code-standards shellcheck config (vendored). Edit upstream and `code-standards sync`.
-# Only warning-and-above findings gate; info/style are advisory.
-severity=warning
+# Every finding gates, info and style included. This file can't set a severity: ShellCheck has no such directive.
 external-sources=false
